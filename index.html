@@ -12,6 +12,7 @@
 <link rel="apple-touch-icon" href="https://d2ol7oe51mr4n9.cloudfront.net/user_3N3re6AonbVshQRKsTwaAQrJ8Zm/55719f57-7123-4a0b-a145-f370dd2debd8.png">
 <link rel="icon" type="image/png" href="https://d2ol7oe51mr4n9.cloudfront.net/user_3N3re6AonbVshQRKsTwaAQrJ8Zm/55719f57-7123-4a0b-a145-f370dd2debd8.png">
 <link rel="manifest" href="manifest.json?v=2">
+<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@600;800&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
@@ -757,7 +758,7 @@ body.mode-photo #bandeau{display:block}
     <details class="cl-legende" id="cl-legende"></details>
     <button class="secondaire" id="cl-animal">Changer mon animal</button>
     <button class="secondaire" id="cl-install">📲 Mettre l'appli sur l'écran d'accueil</button>
-    <button class="secondaire" id="cl-pastille">🔴 Activer la pastille sur l'icône</button>
+    <button class="secondaire" id="cl-pastille">🔔 Activer les notifications et la pastille</button>
     <button class="lien" id="cl-deco">Se déconnecter</button>
   </div>
 </div>
@@ -2203,8 +2204,12 @@ const Pastille = {
   async activer(){
     if (!this.ok()) { toast("Ton téléphone ne gère pas la pastille sur l'icône 😕"); return; }
     if (estIOS() && !estInstallee()) { toast("Ajoute d'abord l'appli sur l'écran d'accueil, puis ouvre-la depuis l'icône 📲", 4500); guideInstall(true); return; }
-    let p = 'granted'; try { if ('Notification' in window) p = await Notification.requestPermission(); } catch(e){}
-    if (p === 'granted'){ this.maj(); toast('🔴 Pastille activée : tu verras le nombre de défis à jouer sur l\'icône !', 4000); }
+    let p = 'granted';
+    try {
+      if (window.OneSignal && OneSignal.Notifications){ await OneSignal.Notifications.requestPermission(); p = Notification.permission; if (Session.email) await OneSignal.login(String(Session.email).trim().toLowerCase()); }
+      else if ('Notification' in window) p = await Notification.requestPermission();
+    } catch(e){ try { p = Notification.permission; } catch(_){} }
+    if (p === 'granted'){ this.maj(); toast('🔔 C\'est activé : notifications et pastille sur l\'icône !', 4000); }
     else toast("Pastille refusée. Tu peux la réactiver dans Réglages › Notifications › Défi de l'Avent.", 5000);
     $('#cl-pastille') && $('#cl-pastille').classList.toggle('cache', this.autorisee());
   },
@@ -2214,15 +2219,23 @@ const Pastille = {
     const g = document.createElement('div'); g.id = 'install';
     g.innerHTML = `<div class="voile"></div><div class="carte install-carte"><button class="fermer" aria-label="Fermer">✕</button>
       <div class="install-ico" style="position:relative;display:inline-block"><img src="${$('link[rel=apple-touch-icon]').href}" alt=""><span class="pastille-demo">3</span></div>
-      <h3>Une pastille sur l'icône ?</h3><p class="install-sous">Comme pour tes messages : le nombre de défis à jouer et de messages non lus s'affiche sur l'icône du Défi de l'Avent.</p>
-      <button class="retour" id="pastille-oui">🔴 Oui, activer la pastille</button><button class="secondaire" id="pastille-non">Plus tard</button></div>`;
+      <h3>Notifications et pastille ?</h3><p class="install-sous">Une petite notification le matin quand le défi du jour s'ouvre, un rappel le soir si tu n'as pas joué, et le nombre de défis à jouer sur l'icône.</p>
+      <button class="retour" id="pastille-oui">🔔 Oui, activer</button><button class="secondaire" id="pastille-non">Plus tard</button></div>`;
     document.body.appendChild(g);
     const fermer = () => g.remove();
     g.querySelector('.fermer').onclick = fermer; g.querySelector('.voile').onclick = fermer; $('#pastille-non').onclick = fermer;
     $('#pastille-oui').onclick = () => { fermer(); this.activer(); };
   }
 };
-if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+const ONESIGNAL = {appId: '68480cdc-0ba8-4e50-b400-2087670f157d', safari_web_id: 'web.onesignal.auto.34e4584e-b851-4129-9188-f0d7c790d3df'};
+window.OneSignalDeferred = window.OneSignalDeferred || [];
+OneSignalDeferred.push(async function(OS){
+  try {
+    await OS.init({appId: ONESIGNAL.appId, safari_web_id: ONESIGNAL.safari_web_id, serviceWorkerPath: 'calendrier-avent/OneSignalSDKWorker.js', serviceWorkerParam: {scope: '/calendrier-avent/'}, notifyButton: {enable: false}});
+    if (Session.jeton && Session.email) await OS.login(String(Session.email).trim().toLowerCase());
+  } catch(e){}
+});
+function oneSignal(f){ window.OneSignalDeferred.push(async OS => { try { await f(OS); } catch(e){} }); }
 document.addEventListener('visibilitychange', () => { if (document.hidden) Pastille.maj(); });
 
 function demarrer(){
@@ -2277,7 +2290,7 @@ function demarrer(){
   $('#cx-retour').onclick = () => etapeConnexion(1);
   $('#cx-valider').onclick = async () => {
     const b = $('#cx-valider'); b.disabled = true;
-    try { const r = await API.appel('connexion', {email:Session.email, code:$('#cx-code').value}); Session.jeton = r.jeton; Session.prenom = r.prenom; stock.set(CLE_SESSION, Session); etapeConnexion(3); Son.init(); Son.carillon(79); rafraichir(true); Chat.charger(); montrerFil(); }
+    try { const r = await API.appel('connexion', {email:Session.email, code:$('#cx-code').value}); Session.jeton = r.jeton; Session.prenom = r.prenom; stock.set(CLE_SESSION, Session); oneSignal(OS => OS.login(String(Session.email).trim().toLowerCase())); etapeConnexion(3); Son.init(); Son.carillon(79); rafraichir(true); Chat.charger(); montrerFil(); }
     catch(e){ toast(e.message, 4000); }
     b.disabled = false;
   };
