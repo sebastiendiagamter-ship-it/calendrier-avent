@@ -851,6 +851,7 @@ body.mode-photo #bandeau{display:none}
       <div class="fin-note" id="fin-note"></div>
       <div id="fin-podium"></div>
       <div id="fin-duel"></div>
+      <button class="secondaire cache" id="fin-partager">📤 Partager mon résultat</button>
       <button class="retour" id="fin-ok">Retour à la forêt ✨</button>
       <button class="secondaire" id="fin-rejouer">Rejouer pour le fun</button>
     </div>
@@ -864,6 +865,7 @@ body.mode-photo #bandeau{display:none}
     <div class="carte-tete"><span class="carte-jour">Classement 🏆</span></div>
     <div id="cl-liste"></div>
     <p class="cl-note" id="cl-note"></p>
+    <button class="retour" id="cl-partager">📤 Partager le classement</button>
     <details class="cl-legende" id="cl-bonus"></details>
     <details class="cl-legende" id="cl-legende"></details>
     <button class="secondaire" id="cl-portrait">📝 La question du jour pour te connaître</button>
@@ -1656,7 +1658,7 @@ async function finPartie(points, detail){
   $('#fin-titre').textContent = points >= 80 ? 'Bravo ! 🎉' : points >= 50 ? 'Bien joué ! 👏' : points > 0 ? 'Pas mal ! 💪' : 'Dommage… 😅';
   $('#fin-detail').textContent = detail || ''; $('#fin-podium').innerHTML = ''; $('#fin-note').textContent = p.vrai ? '' : "Entraînement : ce score ne compte pas.";
   $('#fin-rejouer').textContent = p.vrai ? 'Rejouer pour le fun' : 'Recommencer l\'entraînement';
-  $('#fin-duel').innerHTML = '';
+  $('#fin-duel').innerHTML = ''; $('#fin-partager').classList.add('cache');
   const fp = $('#fin-points'); let k = 0; const cible = total; const anim = setInterval(() => { k = Math.min(cible, k + Math.max(1, Math.round(cible/25))); fp.textContent = '+' + k + ' pts' + (mult > 1 ? ' (×2)' : ''); if (k >= cible) clearInterval(anim); }, 40);
   if (points >= 50){ FX.confettis(innerWidth/2, innerHeight*.35, 120); Son.carillon(76); setTimeout(()=>Son.scintille(),250); } else Son.ping(72,.2);
   if (p.vrai){
@@ -1665,6 +1667,7 @@ async function finPartie(points, detail){
     await rafraichir(true);
     $('#fin-podium').innerHTML = '<h4>Classement du jour</h4>' + podiumJour(p.jour);
     proposerDuel(p, points);
+    const fpb = $('#fin-partager'); fpb.classList.remove('cache'); fpb.onclick = () => Partage.resultat(p.jour, total, JEUX.infos[p.id].nom);
   } else if (p.duel) await resultatDuel(p, points);
 }
 async function fermerJeu(){
@@ -2331,6 +2334,66 @@ const Bonus = {
       `<div class="bonus-regles"><b>Comment en gagner :</b>${this.REGLES.map(([e,n,p]) => `<div>${e} ${esc(n)} : <b>${p}</b></div>`).join('')}</div>`;
   }
 };
+/* Partage des résultats : une jolie image (classement + selfies) et un texte, via le partage du téléphone */
+const Partage = {
+  LIEN: location.origin + location.pathname.replace(/index\.html$/, ''),
+  dateTxt(){ return new Intl.DateTimeFormat('fr-FR', {weekday:'long', day:'numeric', month:'long', timeZone:'Europe/Paris'}).format(new Date()); },
+  charger(src){ return new Promise(r => { if (!src) return r(null); const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; }); },
+  async image(titre, sousTitre, lignes, encart){
+    const W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+    try { await document.fonts.load('700 90px "Mountains of Christmas"'); await document.fonts.load('800 40px Nunito'); } catch(e){}
+    const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#8a1424'); g.addColorStop(1, '#3a0810'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+    for (let i = 0; i < 90; i++){ x.fillStyle = `rgba(255,255,255,${(.06 + (i*37 % 25)/100).toFixed(2)})`; x.beginPath(); x.arc((i*263) % W, (i*149) % H, 2 + (i % 4), 0, 7); x.fill(); }
+    x.strokeStyle = '#e9c46a'; x.lineWidth = 10; x.strokeRect(28, 28, W - 56, H - 56);
+    x.textAlign = 'center'; x.fillStyle = '#ffe9a8'; x.font = '700 96px "Mountains of Christmas", Georgia, serif'; x.fillText(titre, W/2, 170);
+    x.fillStyle = '#fff'; x.font = '700 36px Nunito, Arial, sans-serif'; x.fillText(sousTitre, W/2, 228);
+    let y = 290;
+    if (encart){ x.fillStyle = 'rgba(255,233,168,.16)'; this.rond(x, 90, y, W - 180, 130, 30); x.fill(); x.fillStyle = '#ffe07a'; x.font = '800 52px Nunito, Arial'; x.fillText(encart[0], W/2, y + 62); x.fillStyle = '#fff'; x.font = '700 32px Nunito, Arial'; x.fillText(encart[1], W/2, y + 108); y += 165; }
+    const hl = Math.min(150, (H - y - 130) / Math.max(1, lignes.length));
+    const imgs = await Promise.all(lignes.map(l => this.charger(l.src)));
+    lignes.forEach((l, i) => {
+      const cy = y + i*hl + hl/2, R = Math.min(52, hl*.36);
+      if (l.moi){ x.fillStyle = 'rgba(255,233,168,.18)'; this.rond(x, 80, cy - hl/2 + 8, W - 160, hl - 16, 26); x.fill(); }
+      x.textAlign = 'left'; x.font = `800 ${Math.round(R*1.05)}px Nunito, Arial`; x.fillStyle = '#ffe9a8'; x.fillText(['🥇','🥈','🥉'][i] || (i + 1) + '.', 110, cy + R*.38);
+      x.save(); x.beginPath(); x.arc(270, cy, R, 0, 7); x.closePath(); x.clip();
+      if (imgs[i]) x.drawImage(imgs[i], 270 - R, cy - R, 2*R, 2*R); else { x.fillStyle = '#c2283a'; x.fillRect(270 - R, cy - R, 2*R, 2*R); x.fillStyle = '#fff'; x.textAlign = 'center'; x.font = `800 ${Math.round(R)}px Nunito, Arial`; x.fillText(l.nom.charAt(0), 270, cy + R*.35); }
+      x.restore(); x.strokeStyle = '#f4c95d'; x.lineWidth = 6; x.beginPath(); x.arc(270, cy, R, 0, 7); x.stroke();
+      x.textAlign = 'left'; x.fillStyle = '#fff'; x.font = `800 ${Math.round(R*.95)}px Nunito, Arial`; x.fillText(l.nom, 350, cy + R*.15);
+      if (l.info){ x.fillStyle = 'rgba(255,255,255,.7)'; x.font = `700 ${Math.round(R*.55)}px Nunito, Arial`; x.fillText(l.info, 350, cy + R*.8); }
+      x.textAlign = 'right'; x.fillStyle = '#ffe07a'; x.font = `800 ${Math.round(R*1.05)}px Nunito, Arial`; x.fillText(l.pts + ' pts', W - 110, cy + R*.38);
+    });
+    x.textAlign = 'center'; x.fillStyle = 'rgba(255,255,255,.85)'; x.font = '700 30px Nunito, Arial'; x.fillText('🎄 Le Défi de l\'Avent de la famille Malatier 🎄', W/2, H - 70);
+    return new Promise(r => c.toBlob(r, 'image/png'));
+  },
+  rond(x, a, b, w, h, r){ x.beginPath(); x.moveTo(a + r, b); x.arcTo(a + w, b, a + w, b + h, r); x.arcTo(a + w, b + h, a, b + h, r); x.arcTo(a, b + h, a, b, r); x.arcTo(a, b, a + w, b, r); x.closePath(); },
+  lignes(){ return classement().map(p => ({nom:p.prenom, pts:p.total, src:Selfies.src(p.id), moi:p.id === ETAT.moi, info:`${p.nb} défi${p.nb>1?'s':''}${bonusDe(p) ? ' · ⭐ ' + bonusDe(p) + ' bonus' : ''}`})); },
+  texteClassement(){ return classement().map((p,i) => `${['🥇','🥈','🥉'][i] || (i+1) + '.'} ${p.prenom} : ${p.total} pts`).join('\n'); },
+  async envoyer(blob, titre, texte){
+    const nomFichier = 'defi-avent.png';
+    try {
+      const f = blob ? new File([blob], nomFichier, {type:'image/png'}) : null;
+      if (f && navigator.canShare && navigator.canShare({files:[f]})) { await navigator.share({files:[f], title:titre, text:texte}); return; }
+      if (navigator.share){ await navigator.share({title:titre, text:texte}); return; }
+      await navigator.clipboard.writeText(texte); toast('Résultat copié 📋 : colle-le où tu veux !', 3500);
+      if (blob){ const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nomFichier; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
+    } catch(e){ if (e && e.name !== 'AbortError') toast('Partage impossible pour le moment 😕'); }
+  },
+  async classement(){
+    const b = $('#cl-partager'); b.disabled = true; b.textContent = 'Préparation…';
+    const titre = 'Défi de l\'Avent', texte = `🎄 Le Défi de l'Avent — classement du ${this.dateTxt()}\n\n${this.texteClassement()}\n\n👉 ${this.LIEN}`;
+    let blob = null; try { blob = await this.image('Le Défi de l\'Avent', 'Classement du ' + this.dateTxt(), this.lignes()); } catch(e){}
+    b.disabled = false; b.textContent = '📤 Partager le classement';
+    await this.envoyer(blob, titre, texte);
+  },
+  async resultat(jour, pts, jeu){
+    const b = $('#fin-partager'); b.disabled = true; b.textContent = 'Préparation…';
+    const cl = classement(), r = cl.findIndex(p => p.id === ETAT.moi) + 1;
+    const texte = `🎄 Défi de l'Avent n°${jour} (${jeu}) : j'ai fait ${pts} pts ! ${pts >= 100 ? '💯' : pts >= 80 ? '🔥' : '✨'}\nJe suis ${r}${r===1?'er':'e'} sur ${cl.length} au classement.\n\n${this.texteClassement()}\n\n👉 ${this.LIEN}`;
+    let blob = null; try { blob = await this.image('Défi n°' + jour, jeu + ' · ' + this.dateTxt(), this.lignes(), [`${moi().prenom || 'Moi'} : +${pts} pts ${pts >= 100 ? '💯' : '🎉'}`, `${r}${r===1?'er':'e'} sur ${cl.length} au classement`]); } catch(e){}
+    b.disabled = false; b.textContent = '📤 Partager mon résultat';
+    await this.envoyer(blob, 'Défi de l\'Avent', texte);
+  }
+};
 /* Question du jour « pour te connaître » : proposée chaque jour, les réponses servent aux questions bonus « Qui a répondu… ? » */
 const Portrait = {
   async proposer(force){
@@ -2686,6 +2749,7 @@ function demarrer(){
   ta.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && innerWidth > 700){ e.preventDefault(); Chat.envoyer(); } };
   const em = $('.chat-emojis'); em.innerHTML = em.textContent.trim().split(/\s+/).map(e => `<button>${e}</button>`).join('');
   em.querySelectorAll('button').forEach(b => b.onclick = () => { ta.value += b.textContent; ta.focus(); });
+  $('#cl-partager').onclick = () => Partage.classement();
   $('#cl-animal').onclick = () => { $('#classement').classList.add('cache'); Selfies.ouvrir(false); };
   $('#cl-portrait').onclick = () => { $('#classement').classList.add('cache'); Portrait.proposer(true); };
   $('#cl-install').onclick = () => { $('#classement').classList.add('cache'); guideInstall(true); };
