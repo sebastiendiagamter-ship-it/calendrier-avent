@@ -80,6 +80,25 @@ button{font-family:inherit;cursor:pointer}
 .boule.aujourdhui .balance{--dur:2.2s!important}
 .boule.aujourdhui .halo{animation:halo 1.4s ease-in-out infinite}
 @keyframes halo{0%,100%{opacity:.25;transform:scale(.9)}50%{opacity:.9;transform:scale(1.25)}}
+/* boule du jour : ondes dorées, flèche qui rebondit, boule agrandie */
+.boule .repere,.boule .fleche{display:none;pointer-events:none}
+.boule.aujourdhui .repere,.boule.aujourdhui .fleche{display:inline}
+.boule .sonar{fill:none;stroke:#ffe07a;stroke-width:5;opacity:0;transform-box:fill-box;transform-origin:center;animation:sonar 2s ease-out infinite}
+.boule .sonar.s2{animation-delay:1s}
+@keyframes sonar{0%{transform:scale(1);opacity:.95}100%{transform:scale(2.4);opacity:0}}
+.boule .fleche path{fill:#ffe07a;stroke:#7a3b0a;stroke-width:3;stroke-linejoin:round}
+.boule .fleche{animation:fleche .9s ease-in-out infinite}
+@keyframes fleche{50%{transform:translateY(-14px)}}
+#photo .boule .pop{transition:transform .5s cubic-bezier(.3,1.4,.5,1)}
+#photo .boule.aujourdhui .pop{transform:scale(1.4)}
+#photo .boule.vedette .pop{transform:scale(2)}
+#sapin .boule.vedette .balance{transform:scale(1.5)}
+#projecteur{position:fixed;inset:0;z-index:13;cursor:pointer;opacity:0;transition:opacity .5s}
+#projecteur.on{opacity:1}
+#projecteur .pj-bulle{position:absolute;max-width:min(300px,86vw);transform:translateX(-50%);text-align:center;padding:11px 16px;border-radius:18px;
+  background:linear-gradient(135deg,#b3202f,#7d0f1c);color:#fff;box-shadow:0 0 0 2px #f4c95d,0 12px 30px rgba(0,0,0,.45);animation:fxHaut .5s .5s cubic-bezier(.2,.8,.2,1) both}
+#projecteur .pj-bulle b{display:block;font-family:'Mountains of Christmas',cursive;font-size:23px;line-height:1.1;color:#ffe9a8}
+#projecteur .pj-bulle span{font-size:14px;font-weight:700}
 .boule .givre{opacity:0;transition:opacity .4s}
 .boule.verrou .givre{opacity:.7}
 .boule.verrou .num{opacity:.75}
@@ -1257,6 +1276,7 @@ function construireSapin(){
                   : j % 3 === 1 ? `<path d="M-30 6q30 -10 60 0" stroke="rgba(255,240,190,.75)" stroke-width="4" fill="none" stroke-dasharray="2 6" stroke-linecap="round"/>`
                   : `<circle r="26" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="3" stroke-dasharray="5 7"/>`;
       s += `<g class="boule" data-jour="${j}" transform="translate(${x} ${yy})" role="button" aria-label="Défi ${j}">
+        <g class="repere"><circle class="sonar" r="38"/><circle class="sonar s2" r="38"/></g>
         <g class="balance" style="--dur:${rnd(3.2,4.8).toFixed(2)}s;--del:-${rnd(0,4).toFixed(2)}s">
           <path d="M0 -58V-40" stroke="#e6cf8f" stroke-width="2"/>
           <circle class="halo" r="50" fill="url(#g-halo)"/>
@@ -1267,7 +1287,7 @@ function construireSapin(){
           <text class="num" y="12">${j}</text>
           <path class="badge" d="M24 12l3.2 6.4 7 1-5.1 5 1.2 7-6.3-3.3-6.3 3.3 1.2-7-5.1-5 7-1Z" fill="#ffe07a" stroke="#a87f2a" stroke-width="1.2"/>
           <circle r="48" fill="transparent"/>
-        </g></g>`;
+        </g><g class="fleche"><path d="M-12 -116h24v24h15l-27 28-27-28h15Z"/></g></g>`;
     });
   });
   $('#sapin').innerHTML = s;
@@ -1399,6 +1419,7 @@ function majEtats(){
     b.classList.toggle('aujourdhui', dispo && !joue && j === Math.min(jc,24)); b.classList.toggle('doree', estDore(j) && !joue);
     if (dispo && !joue && j !== jc) b.style.setProperty('--amp','6deg'); else b.style.removeProperty('--amp');
   });
+  const auj = document.querySelector('.boule.aujourdhui'); if (auj && auj.nextElementSibling) auj.parentNode.appendChild(auj);
   // la forêt grandit avec les points de toute la famille
   const totalFamille = ETAT.joueurs.reduce((s,p) => s + totalDe(p), 0), nb = Math.max(1, ETAT.joueurs.length), seuil = nb*55;
   const nbDeco = Math.min(23, Math.floor(totalFamille/seuil));
@@ -2151,6 +2172,40 @@ function splash(){
   const fin = () => { if (!s.isConnected) return; s.classList.add('fin'); setTimeout(() => s.remove(), 500); };
   s.onclick = fin; setTimeout(() => s.remove(), 3800);
 }
+/* Projecteur : à la première ouverture de la journée, on met en lumière la boule du jour */
+const Projecteur = {
+  bloque(){ return occupe || !etatCharge || ['#intro','#pere-noel','#projecteur','#finale:not(.cache)','#jeu:not(.cache)','#panneau:not(.cache)','#classement:not(.cache)','#modale:not(.cache)','#animaux:not(.cache)'].some(q => document.querySelector(q)); },
+  essayer(force, n){
+    n = n || 0;
+    if (this.bloque()){ if (n < 20) setTimeout(() => this.essayer(force, n+1), 1500); return; }
+    const b = document.querySelector('.boule.aujourdhui'); if (!b) return;
+    const j = +b.dataset.jour, cle = 'defi-projecteur-' + ANNEE;
+    if (stock.get(cle, 0) === j && !force) return;
+    stock.set(cle, j); this.montrer(b, j);
+  },
+  montrer(b, j){
+    const corps = b.querySelector('.balance circle[r="34"]') || b, r0 = corps.getBoundingClientRect();
+    const cx = r0.left + r0.width/2, cy = r0.top + r0.height/2, zoom = Photo.actif ? 2/1.4 : 1.5;
+    const R = Math.max(46, r0.width/2*zoom + 26), G = Math.hypot(innerWidth, innerHeight);
+    b.classList.add('vedette');
+    const o = document.createElement('div'); o.id = 'projecteur';
+    o.innerHTML = `<div class="pj-bulle"><b>🎁 Ton défi du jour est ici&nbsp;!</b><span>Touche la boule n°&nbsp;${j} pour jouer</span></div>`;
+    document.body.appendChild(o);
+    const bu = o.querySelector('.pj-bulle'), hb = bu.offsetHeight || 70;
+    bu.style.left = Math.min(innerWidth - 160, Math.max(160, cx)) + 'px';
+    bu.style.top = (cy > innerHeight*.5 ? Math.max(8, cy - R - 64 - hb) : Math.min(innerHeight - hb - 8, cy + R + 16)) + 'px';
+    const fond = r => o.style.background = `radial-gradient(circle at ${cx}px ${cy}px, transparent ${r}px, rgba(4,6,22,.6) ${r + 14}px, rgba(4,6,22,.8) ${r + 120}px)`;
+    const t0 = performance.now(), T = fxReduit() ? 1 : 1100;
+    const anim = t => { const k = Math.min(1, (t - t0)/T), e = 1 - Math.pow(1 - k, 3); fond(G + (R - G)*e); if (k < 1 && o.isConnected) requestAnimationFrame(anim); };
+    fond(G); requestAnimationFrame(() => { o.classList.add('on'); requestAnimationFrame(anim); });
+    setTimeout(() => { try { Son.carillon(84); FX.etincelles(cx, cy, 36); } catch(e){} }, T);
+    let fini = false;
+    const fermer = jouer => { if (fini) return; fini = true; b.classList.remove('vedette'); o.classList.remove('on'); setTimeout(() => o.remove(), 500); if (jouer) toucherBoule(j); };
+    o.addEventListener('click', e => fermer(Math.hypot(e.clientX - cx, e.clientY - cy) < R*1.4));
+    setTimeout(() => fermer(false), 8000);
+  }
+};
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !document.querySelector('#intro')) setTimeout(() => Projecteur.essayer(false), 2500); });
 function fxEntree(){
   if (fxReduit()) return;
   document.querySelectorAll('#photo .boule').forEach(b => { const j = +b.dataset.jour; b.style.setProperty('--dl', (0.5 + j*0.045).toFixed(2) + 's'); });
@@ -2302,7 +2357,8 @@ function demarrer(){
     setTimeout(lancerTraineau, 4000); setTimeout(chatALaFenetre, 9000);
     let k = 0; for (let j=1;j<=23;j++) if (ouvertes.has(j)){ const el = decoEls[j]; el.classList.remove('la'); setTimeout(()=>{ el.classList.add('la','apparait'); setTimeout(()=>el.classList.remove('apparait'),1100); }, 600 + (k++)*120); }
     setTimeout(() => pereNoel(/[?&#]perenoel/.test(location.href)), 2500);
-    setTimeout(() => { if (document.querySelector('#pere-noel') || document.querySelector('#finale:not(.cache)')) return; if (estInstallee()) Pastille.proposer(); else guideInstall(false); }, 7000);
+    setTimeout(() => Projecteur.essayer(/[?&#]projecteur/.test(location.href)), 2900);
+    setTimeout(function aide(){ if (document.querySelector('#projecteur')) return setTimeout(aide, 1500); if (document.querySelector('#pere-noel') || document.querySelector('#finale:not(.cache)')) return; if (estInstallee()) Pastille.proposer(); else guideInstall(false); }, 7000);
     if (estNoel() && !stock.get('defi-finale-' + ANNEE, false)) setTimeout(lancerFinale, 1800);
     else setTimeout(function verifAnimal(){ if (!etatCharge) return setTimeout(verifAnimal, 800); if (!moi().animal) ouvrirAnimaux(); }, 1500);
   };
