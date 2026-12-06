@@ -411,6 +411,60 @@ button{font-family:inherit;cursor:pointer}
 #finale .podium-jour li{color:#fff}
 #finale .podium-jour b{color:var(--or2)}
 
+/* ---------- Discussion ---------- */
+#btn-chat{position:relative}
+#chat-badge{position:absolute;top:-3px;right:-3px;min-width:19px;height:19px;padding:0 5px;border-radius:999px;background:#ff3b4e;color:#fff;font-size:11px;font-weight:800;line-height:19px;box-shadow:0 0 0 2px #0d1d4f}
+#chat{position:fixed;inset:0;z-index:21;display:flex;flex-direction:column;background:linear-gradient(#0d1d4f,#050b24)}
+.chat-tete{display:flex;align-items:center;gap:10px;padding:calc(var(--haut) + 10px) 12px 6px}
+.chat-tete h3{flex:1;margin:0;font-family:'Mountains of Christmas',cursive;font-size:30px;color:var(--or2)}
+#chat-onglets{display:flex;gap:6px;overflow-x:auto;padding:4px 12px 8px;scrollbar-width:none}
+#chat-onglets::-webkit-scrollbar{display:none}
+#chat-onglets button{flex:none;position:relative;border:none;border-radius:999px;padding:8px 13px;font-weight:800;font-size:14px;background:rgba(255,255,255,.1);color:#fff}
+#chat-onglets button.actif{background:#fff;color:#1b2a55}
+#chat-onglets i{position:absolute;top:-4px;right:-4px;font-style:normal;min-width:17px;height:17px;border-radius:999px;background:#ff3b4e;color:#fff;font-size:10px;line-height:17px;padding:0 4px}
+#chat-info{font-size:12.5px;text-align:center;opacity:.75;padding:0 12px 6px}
+#chat-fil{flex:1;overflow-y:auto;padding:8px 10px 12px;display:flex;flex-direction:column;gap:8px;-webkit-user-select:text;user-select:text}
+.chat-jour{align-self:center;font-size:12px;font-weight:800;opacity:.55;margin:8px 0 2px}
+.chat-jour::first-letter{text-transform:uppercase}
+.chat-vide{margin:auto;text-align:center;opacity:.7;font-weight:700;padding:30px}
+.chat-msg{display:flex;align-items:flex-end;gap:7px;max-width:86%}
+.chat-msg.moi{align-self:flex-end;flex-direction:row-reverse}
+.chat-av{width:34px;height:34px;flex:none;border-radius:50%;background:rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;font-size:20px}
+.chat-bulle{position:relative;background:#fffdf6;color:#2b2140;border-radius:18px 18px 18px 6px;padding:8px 12px 6px;box-shadow:0 3px 10px rgba(0,0,0,.25);cursor:pointer}
+.chat-msg.moi .chat-bulle{background:linear-gradient(135deg,#e23b4c,#b3202f);color:#fff;border-radius:18px 18px 6px 18px}
+.chat-bulle b{display:block;font-size:12.5px;color:#b3202f;margin-bottom:1px}
+.chat-bulle p{margin:0;font-size:16px;line-height:1.3;word-wrap:break-word;overflow-wrap:anywhere}
+.chat-bulle small,.chat-sys small{display:block;text-align:right;font-size:10.5px;opacity:.55;margin-top:2px}
+.chat-sys{position:relative;align-self:center;max-width:90%;text-align:center;background:linear-gradient(135deg,rgba(244,201,93,.25),rgba(244,201,93,.12));border:1px solid rgba(244,201,93,.45);
+  border-radius:14px;padding:8px 14px 5px;font-weight:800;font-size:14px;cursor:pointer}
+.chat-reac{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.chat-reac span{background:rgba(43,33,64,.08);border-radius:999px;padding:1px 7px;font-size:13px;font-weight:800;cursor:pointer}
+.chat-msg.moi .chat-reac span,.chat-sys .chat-reac span{background:rgba(255,255,255,.2)}
+.chat-reac span.moi{box-shadow:inset 0 0 0 1.5px #f4c95d}
+.reac-choix{position:absolute;bottom:100%;left:0;z-index:3;display:flex;gap:2px;background:#fff;border-radius:999px;padding:4px 6px;box-shadow:0 6px 20px rgba(0,0,0,.35);animation:tape .25s}
+.chat-msg.moi .reac-choix{left:auto;right:0}
+.reac-choix button{border:none;background:none;font-size:24px;padding:2px 4px}
+.chat-saisie{padding:8px 10px calc(var(--bas) + 10px);background:rgba(5,11,36,.9);border-top:1px solid rgba(255,255,255,.08)}
+.chat-emojis{display:flex;gap:4px;margin-bottom:6px;overflow-x:auto;scrollbar-width:none}
+.chat-emojis button{flex:none;border:none;background:rgba(255,255,255,.08);border-radius:10px;font-size:20px;padding:4px 7px}
+.chat-ligne{display:flex;gap:8px;align-items:flex-end}
+#chat-texte{flex:1;resize:none;font:inherit;font-size:16px;font-weight:600;border:none;border-radius:20px;padding:10px 14px;max-height:120px;background:#fff;color:#1b2a55;outline:none;-webkit-user-select:text;user-select:text}
+#chat-envoyer{flex:none;width:44px;height:44px;border:none;border-radius:50%;background:linear-gradient(135deg,#e23b4c,#a51b2b);color:#fff;font-size:19px}
+#chat-envoyer:disabled{opacity:.5}
+
+/* ---------- Choix de l'animal ---------- */
+#animaux{position:fixed;inset:0;z-index:24;display:flex;align-items:center;justify-content:center}
+#animaux .voile{position:absolute;inset:0;background:rgba(3,6,20,.75);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
+#animaux .carte{position:relative;text-align:center}
+#animaux h3{margin:4px 0 2px;font-family:'Mountains of Christmas',cursive;font-size:30px;color:#b3202f}
+#animaux p{margin:0 0 12px;color:#4a4060;font-size:14.5px}
+#animaux-grille{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+#animaux-grille button{border:none;border-radius:16px;background:rgba(27,42,85,.07);font-size:38px;padding:10px 0;transition:transform .15s}
+#animaux-grille button:active{transform:scale(.9)}
+#animaux-grille button.actif{box-shadow:inset 0 0 0 3px #f4c95d;background:#fff1c9}
+#animaux-grille button.pris{opacity:.25}
+#cl-animal{margin-top:6px}
+
 </style>
 </head>
 <body>
@@ -440,6 +494,7 @@ button{font-family:inherit;cursor:pointer}
   <div id="compteur">…</div>
   <button id="btn-finale" class="rond cache" aria-label="Le grand final">🎆</button>
   <button id="btn-classement" class="rond" aria-label="Classement">🏆</button>
+  <button id="btn-chat" class="rond" aria-label="Discussion">💬<span id="chat-badge" class="cache"></span></button>
   <button id="btn-son" class="rond" aria-label="Couper la musique">🔊</button>
 </header>
 <div id="aide"></div>
@@ -488,7 +543,28 @@ button{font-family:inherit;cursor:pointer}
     <div class="carte-tete"><span class="carte-jour">Classement 🏆</span></div>
     <div id="cl-liste"></div>
     <p class="cl-note" id="cl-note"></p>
+    <button class="secondaire" id="cl-animal">Changer mon animal</button>
     <button class="lien" id="cl-deco">Se déconnecter</button>
+  </div>
+</div>
+
+<div id="chat" class="cache">
+  <div class="chat-tete"><h3>Discussion 💬</h3><button class="rond" id="chat-fermer" aria-label="Fermer">✕</button></div>
+  <div id="chat-onglets"></div>
+  <div id="chat-info"></div>
+  <div id="chat-fil"></div>
+  <div class="chat-saisie">
+    <div class="chat-emojis">🎄 ❤️ 😂 🥰 👏 🔥 🎅 ⛄ 🎁 ✨ 😘 🤪 🏆 💪 😴 🍫</div>
+    <div class="chat-ligne"><textarea id="chat-texte" rows="1" maxlength="600"></textarea><button id="chat-envoyer" aria-label="Envoyer">➤</button></div>
+  </div>
+</div>
+
+<div id="animaux" class="cache">
+  <div class="voile"></div>
+  <div class="carte">
+    <h3>Choisis ton animal</h3>
+    <p>Il te représentera dans le classement et la discussion.</p>
+    <div id="animaux-grille"></div>
   </div>
 </div>
 
@@ -1052,7 +1128,7 @@ const Demo = {
   data(){
     let d = stock.get(this.cle, null);
     if (!d){
-      d = {joueurs: ['Toi','Mamie','Papi','Maman','Chloé','Lola'].map((p,i) => ({id:i, prenom:p, jours:{}}))};
+      d = {joueurs: ['Toi','Mamie','Papi','Maman','Chloé','Lola'].map((p,i) => ({id:i, prenom:p, animal:['','🦔','🦉','🦊','🐰','🐿️'][i], jours:{}}))};
       const jc = Math.min(jourCourant(), 24);
       d.joueurs.slice(1).forEach(p => { for (let j=1;j<=jc;j++) if (Math.random() < .75) p.jours[j] = Math.round(rnd(35,100))*(estDore(j)?2:1); });
       stock.set(this.cle, d);
@@ -1065,6 +1141,10 @@ const Demo = {
     if (a === 'connexion'){ if (String(x.code).trim() !== '000000') throw new Error('Code incorrect (en démo, le code est 000000)'); return {jeton:'demo', prenom:'Toi'}; }
     if (a === 'etat') return {moi:0, prenom:'Toi', joueurs:d.joueurs};
     if (a === 'debut'){ if (d.joueurs[0].jours[x.jour] !== undefined) throw new Error('Tu as déjà joué ce défi'); d.joueurs[0].jours[x.jour] = 0; stock.set(this.cle, d); return {ok:true}; }
+    if (a === 'animal'){ d.joueurs[0].animal = x.animal; stock.set(this.cle, d); return {ok:true}; }
+    if (a === 'messages'){ if (!d.msgs){ d.msgs = [{id:2,t:Date.now()-3600e3,de:1,a:null,texte:'Coucou tout le monde ! Prêts pour le défi ? 🎄',reac:{'❤️':[2]}},{id:3,t:Date.now()-1800e3,de:-1,a:null,texte:'👑 🦉 Papi prend la tête du classement !',reac:{}},{id:4,t:Date.now()-600e3,de:2,a:0,texte:'Psst… tu as vu le score de Mamie ? 😂',reac:{}}]; stock.set(this.cle, d); } return {messages:d.msgs}; }
+    if (a === 'envoyer'){ d.msgs = d.msgs || []; d.msgs.push({id:(d.msgs.length ? d.msgs[d.msgs.length-1].id : 1)+1, t:Date.now(), de:0, a:x.a, texte:x.texte, reac:{}}); stock.set(this.cle, d); return {ok:true}; }
+    if (a === 'reagir'){ const m = (d.msgs||[]).find(m => m.id === x.id); const l = (m.reac[x.emoji] = m.reac[x.emoji] || []), k = l.indexOf(0); if (k >= 0) l.splice(k,1); else l.push(0); if (!l.length) delete m.reac[x.emoji]; stock.set(this.cle, d); return {reac:m.reac}; }
     if (a === 'score'){ const p = Math.max(0, Math.min(100, Math.round(x.points)))*(estDore(x.jour)?2:1); d.joueurs[0].jours[x.jour] = p; stock.set(this.cle, d); return {points:p}; }
   }
 };
@@ -1110,7 +1190,7 @@ function majEtats(){
   // compteur
   const d = aujourdhui(), c = $('#compteur');
   if (estNoel()) c.textContent = 'Joyeux Noël ! 🎄';
-  else if (d.a===ANNEE && d.m===12){ const r = 25-d.j; c.textContent = r===1 ? "C'est demain ! 🎅" : 'J-' + r + ' avant Noël'; }
+  else if (d.a===ANNEE && d.m===12){ const r = 25-d.j; c.textContent = r===1 ? 'Demain ! 🎅' : 'J-' + r + (innerWidth > 600 ? ' avant Noël' : ' 🎄'); }
   else c.textContent = 'Ouverture le 1er déc.';
   $('#btn-finale').classList.toggle('cache', !estNoel());
   // aide : mon score et ma place
@@ -1155,10 +1235,10 @@ function toucherBoule(j){
   ouvrirPanneau(j);
 }
 function podiumJour(j){
-  const l = ETAT.joueurs.filter(p => p.jours && p.jours[j] !== undefined).map(p => ({prenom:p.prenom, pts:Number(p.jours[j])||0, moi:p.id===ETAT.moi})).sort((a,b) => b.pts - a.pts);
+  const l = ETAT.joueurs.filter(p => p.jours && p.jours[j] !== undefined).map(p => ({prenom:p.prenom, animal:p.animal, pts:Number(p.jours[j])||0, moi:p.id===ETAT.moi})).sort((a,b) => b.pts - a.pts);
   const pas = ETAT.joueurs.filter(p => !p.jours || p.jours[j] === undefined).map(p => p.prenom);
   if (!l.length) return `<p class="vide">Personne n'a encore joué ce défi.</p>`;
-  return `<ol class="podium-jour">${l.map((p,i) => `<li class="${p.moi?'moi':''}"><span class="rang">${['🥇','🥈','🥉'][i] || (i+1)}</span><span class="nom">${esc(p.prenom)}</span><b>${p.pts}</b></li>`).join('')}</ol>` +
+  return `<ol class="podium-jour">${l.map((p,i) => `<li class="${p.moi?'moi':''}"><span class="rang">${['🥇','🥈','🥉'][i] || (i+1)}</span><span class="nom">${nomAvec(p)}</span><b>${p.pts}</b></li>`).join('')}</ol>` +
     (pas.length ? `<p class="pas-joue">Pas encore joué : ${pas.map(esc).join(', ')}</p>` : '');
 }
 function ouvrirPanneau(j){
@@ -1212,7 +1292,7 @@ async function finPartie(points, detail){
   const fp = $('#fin-points'); let k = 0; const cible = total; const anim = setInterval(() => { k = Math.min(cible, k + Math.max(1, Math.round(cible/25))); fp.textContent = '+' + k + ' pts' + (mult > 1 ? ' (×2)' : ''); if (k >= cible) clearInterval(anim); }, 40);
   if (points >= 50){ FX.confettis(innerWidth/2, innerHeight*.35, 120); Son.carillon(76); setTimeout(()=>Son.scintille(),250); } else Son.ping(72,.2);
   if (p.vrai){
-    try { const r = await API.appel('score', {jeton:Session.jeton, jour:p.jour, points:Math.round(points)}); total = r.points; }
+    try { const r = await API.appel('score', {jeton:Session.jeton, jour:p.jour, points:Math.round(points), jeu:JEUX.infos[p.id].nom}); setTimeout(() => Chat.charger(), 1500); total = r.points; }
     catch(e){ toast('Score non enregistré : ' + e.message, 4000); }
     await rafraichir(true);
     $('#fin-podium').innerHTML = '<h4>Classement du jour</h4>' + podiumJour(p.jour);
@@ -1238,7 +1318,7 @@ async function quitterJeu(){
    ========================================================= */
 function ouvrirClassement(){
   const cl = classement(), tf = cl.reduce((s,p) => s + p.total, 0);
-  $('#cl-liste').innerHTML = cl.length ? `<ol class="podium-jour grand">${cl.map((p,i) => `<li class="${p.id===ETAT.moi?'moi':''}"><span class="rang">${['🥇','🥈','🥉'][i] || (i+1)}</span><span class="nom">${esc(p.prenom)}<small>${p.nb} défi${p.nb>1?'s':''} joué${p.nb>1?'s':''}</small></span><b>${p.total}</b></li>`).join('')}</ol>` : '<p class="vide">Pas encore de scores.</p>';
+  $('#cl-liste').innerHTML = cl.length ? `<ol class="podium-jour grand">${cl.map((p,i) => `<li class="${p.id===ETAT.moi?'moi':''}"><span class="rang">${['🥇','🥈','🥉'][i] || (i+1)}</span><span class="nom">${nomAvec(p)}<small>${p.nb} défi${p.nb>1?'s':''} joué${p.nb>1?'s':''}</small></span><b>${p.total}</b></li>`).join('')}</ol>` : '<p class="vide">Pas encore de scores.</p>';
   $('#cl-note').textContent = `Toute la famille : ${tf} points · la forêt compte ${ouvertes.size} habitant${ouvertes.size>1?'s':''} sur 23.`;
   $('#cl-deco').classList.toggle('cache', API.demo);
   $('#classement').classList.remove('cache');
@@ -1256,6 +1336,8 @@ function bulle(el, txt){
 function toucherBonhomme(){
   const b = $('#bonhomme'); b.classList.add('clin'); setTimeout(()=>b.classList.remove('clin'), 650);
   const jc = jourCourant(); const reste = 25 - jc;
+  const msg = Chat.dernierPublic();
+  if (msg && Math.random() < .5){ const a = Chat.joueur(msg.de) || {prenom:'?'}; const t = msg.texte.length > 46 ? msg.texte.slice(0,44) + '…' : msg.texte; bulle(b, (a.animal||'') + ' ' + a.prenom + ' dit : « ' + t + ' »'); Son.ping(88,.25); setTimeout(()=>Son.ping(91,.2),120); return; }
   const ph = (jc>=1 && jc<25 && Math.random()<.35) ? ('Plus que ' + reste + ' dodo' + (reste>1?'s':'') + ' !') : PHRASES[Math.floor(Math.random()*PHRASES.length)];
   bulle(b, ph); Son.ping(88,.25); setTimeout(()=>Son.ping(91,.2),120);
 }
@@ -1368,6 +1450,96 @@ const FX = {
 };
 
 /* =========================================================
+   DISCUSSION : messages publics, messages privés, réactions
+   ========================================================= */
+const ANIMAUX = ['🦔','🦉','🐿️','🦊','🐻','🐰','🦌','🐧','🐼','🐨','🐱','🐶','🐻‍❄️','🐭','🦝','🐸'];
+const REACTIONS = ['❤️','😂','👏','🎄','😮','🔥'];
+const Chat = {
+  msgs: [], conv: null, ouvert: false, timer: null, envoi: false,
+  cleLu: 'defi-lu-' + ANNEE,
+  lus(){ return stock.get(this.cleLu, {}); },
+  cle(m){ if (m.a === null) return 'tous'; const autre = m.de === ETAT.moi ? m.a : m.de; return 'p' + autre; },
+  nonLus(){ const lu = this.lus(), n = {}; this.msgs.forEach(m => { if (m.de === ETAT.moi) return; const k = this.cle(m); if (m.id > (lu[k] || 0)) n[k] = (n[k] || 0) + 1; }); return n; },
+  async charger(){
+    if (!Session.jeton) return;
+    try { const r = await API.appel('messages', {jeton:Session.jeton}); this.msgs = r.messages || []; } catch(e){ return; }
+    this.badge(); if (this.ouvert) this.afficher();
+  },
+  badge(){ const n = Object.values(this.nonLus()).reduce((s,v) => s+v, 0), b = $('#chat-badge'); b.textContent = n > 9 ? '9+' : n; b.classList.toggle('cache', !n); },
+  marquerLu(){ const lu = this.lus(); this.msgs.forEach(m => { const k = this.cle(m); if (k === this.conv && m.id > (lu[k] || 0)) lu[k] = m.id; }); stock.set(this.cleLu, lu); this.badge(); },
+  ouvrir(conv){
+    this.ouvert = true; this.conv = conv || this.conv || 'tous'; $('#chat').classList.remove('cache');
+    this.afficher(true); this.charger(); clearInterval(this.timer); this.timer = setInterval(() => this.charger(), 12000);
+  },
+  fermer(){ this.ouvert = false; $('#chat').classList.add('cache'); clearInterval(this.timer); this.timer = null; },
+  joueur(id){ return ETAT.joueurs.find(p => p.id === id); },
+  afficher(versLeBas){
+    if (this.ouvert) this.marquerLu();
+    const nl = this.nonLus(), autres = ETAT.joueurs.filter(p => p.id !== ETAT.moi);
+    $('#chat-onglets').innerHTML = `<button data-c="tous" class="${this.conv==='tous'?'actif':''}">🎄 Tout le monde${nl.tous ? `<i>${nl.tous}</i>` : ''}</button>` +
+      autres.map(p => `<button data-c="p${p.id}" class="${this.conv==='p'+p.id?'actif':''}">${p.animal || '🔒'} ${esc(p.prenom)}${nl['p'+p.id] ? `<i>${nl['p'+p.id]}</i>` : ''}</button>`).join('');
+    $('#chat-onglets').querySelectorAll('button').forEach(b => b.onclick = () => { this.conv = b.dataset.c; Son.ping(84,.08); this.afficher(true); });
+    const dest = this.conv === 'tous' ? null : this.joueur(parseInt(this.conv.slice(1),10));
+    $('#chat-info').innerHTML = dest ? `🔒 Conversation privée avec <b>${esc(dest.prenom)}</b> : vous seuls la voyez dans l'appli.` : '🎄 Visible par toute la famille';
+    $('#chat-texte').placeholder = dest ? 'Message privé à ' + dest.prenom + '…' : 'Un petit mot pour tout le monde…';
+    const l = this.msgs.filter(m => this.cle(m) === this.conv), zone = $('#chat-fil');
+    const bas = versLeBas || zone.scrollHeight - zone.scrollTop - zone.clientHeight < 80;
+    let h = '', jourPrec = '';
+    l.forEach(m => {
+      const d = new Date(m.t), jour = d.toLocaleDateString('fr-FR', {weekday:'long', day:'numeric', month:'long'});
+      if (jour !== jourPrec){ h += `<div class="chat-jour">${jour}</div>`; jourPrec = jour; }
+      const heure = d.toLocaleTimeString('fr-FR', {hour:'2-digit', minute:'2-digit'});
+      const reac = Object.entries(m.reac || {}).filter(([e,ids]) => ids.length).map(([e,ids]) => `<span class="${ids.includes(ETAT.moi)?'moi':''}" title="${ids.map(i => esc((this.joueur(i)||{}).prenom || '')).join(', ')}">${e}${ids.length > 1 ? ids.length : ''}</span>`).join('');
+      if (m.de === -1){ h += `<div class="chat-sys" data-id="${m.id}">${esc(m.texte)}<small>${heure}</small>${reac ? `<div class="chat-reac">${reac}</div>` : ''}</div>`; return; }
+      const auteur = this.joueur(m.de) || {prenom:'?'}, moi = m.de === ETAT.moi;
+      h += `<div class="chat-msg ${moi?'moi':''}" data-id="${m.id}">${moi ? '' : `<div class="chat-av">${auteur.animal || '🙂'}</div>`}<div class="chat-bulle">${moi ? '' : `<b>${esc(auteur.prenom)}</b>`}<p>${esc(m.texte).replace(/\n/g,'<br>')}</p><small>${heure}</small>${reac ? `<div class="chat-reac">${reac}</div>` : ''}</div></div>`;
+    });
+    if (!l.length) h = `<div class="chat-vide">${dest ? 'Écris le premier message à ' + esc(dest.prenom) + ' ✉️' : 'Aucun message pour l\'instant. Lance la discussion ! 🎄'}</div>`;
+    zone.innerHTML = h;
+    zone.querySelectorAll('.chat-bulle,.chat-sys').forEach(b => b.onclick = e => { if (e.target.closest('.chat-reac')) return; this.choixReaction(b); });
+    zone.querySelectorAll('.chat-reac span').forEach(s => s.onclick = e => { e.stopPropagation(); const id = parseInt(s.closest('[data-id]').dataset.id,10); this.reagir(id, [...s.textContent].filter(c => !/\d/.test(c)).join('')); });
+    if (bas) zone.scrollTop = zone.scrollHeight;
+    if (this.ouvert) this.marquerLu();
+  },
+  choixReaction(b){
+    document.querySelectorAll('.reac-choix').forEach(x => x.remove());
+    const id = parseInt((b.closest('[data-id]') || b).dataset.id, 10), c = document.createElement('div'); c.className = 'reac-choix';
+    c.innerHTML = REACTIONS.map(e => `<button>${e}</button>`).join(''); b.appendChild(c);
+    c.querySelectorAll('button').forEach(x => x.onclick = e => { e.stopPropagation(); c.remove(); this.reagir(id, x.textContent); });
+    setTimeout(() => document.addEventListener('click', function f(){ c.remove(); document.removeEventListener('click', f); }), 10);
+  },
+  async reagir(id, emoji){
+    const m = this.msgs.find(x => x.id === id); if (!m) return;
+    const l = (m.reac[emoji] = m.reac[emoji] || []), k = l.indexOf(ETAT.moi); if (k >= 0) l.splice(k,1); else { l.push(ETAT.moi); Son.ping(88,.12); }
+    this.afficher();
+    try { const r = await API.appel('reagir', {jeton:Session.jeton, id, emoji}); m.reac = r.reac; this.afficher(); } catch(e){ toast(e.message); }
+  },
+  async envoyer(){
+    const t = $('#chat-texte'), texte = t.value.trim(); if (!texte || this.envoi) return;
+    this.envoi = true; $('#chat-envoyer').disabled = true;
+    const a = this.conv === 'tous' ? null : parseInt(this.conv.slice(1),10);
+    try { await API.appel('envoyer', {jeton:Session.jeton, a, texte}); t.value = ''; t.style.height = ''; Son.carillon(84); await this.charger(); this.afficher(true); }
+    catch(e){ toast('Message non envoyé : ' + e.message); }
+    this.envoi = false; $('#chat-envoyer').disabled = false;
+  },
+  dernierPublic(){ const l = this.msgs.filter(m => m.a === null && m.de >= 0 && m.de !== ETAT.moi); return l.length ? l[Math.max(0, l.length - 1 - Math.floor(Math.random()*Math.min(5, l.length)))] : null; }
+};
+
+/* Animal-avatar */
+function nomAvec(p){ return (p.animal ? p.animal + ' ' : '') + esc(p.prenom); }
+function ouvrirAnimaux(){
+  const pris = ETAT.joueurs.filter(p => p.id !== ETAT.moi && p.animal).map(p => p.animal);
+  $('#animaux-grille').innerHTML = ANIMAUX.map(a => `<button class="${pris.includes(a)?'pris':''} ${moi().animal===a?'actif':''}" ${pris.includes(a)?'disabled':''}>${a}</button>`).join('');
+  $('#animaux-grille').querySelectorAll('button').forEach(b => b.onclick = async () => {
+    const a = b.textContent; $('#animaux').classList.add('cache');
+    const m = moi(); m.animal = a; Son.carillon(79); const r = b.getBoundingClientRect(); FX.etincelles(r.left+r.width/2, r.top+r.height/2, 30);
+    try { await API.appel('animal', {jeton:Session.jeton, animal:a}); } catch(e){ toast(e.message); }
+    toast('Bienvenue dans la forêt, ' + a + ' ' + (Session.prenom || '') + ' !'); rafraichir(true);
+  });
+  $('#animaux').classList.remove('cache');
+}
+
+/* =========================================================
    GRAND FINAL (25 décembre) : feu d'artifice + podium
    ========================================================= */
 let finaleT = [];
@@ -1378,7 +1550,7 @@ async function lancerFinale(){
   const cl = classement(), top = [cl[1], cl[0], cl[2]];
   const regulier = cl.slice().sort((a,b) => b.nb - a.nb || b.total - a.total)[0];
   let eclat = null; ETAT.joueurs.forEach(p => Object.entries(p.jours||{}).forEach(([j,v]) => { if (!eclat || Number(v) > eclat.v) eclat = {prenom:p.prenom, v:Number(v), j}; }));
-  $('#podium').innerHTML = `<div class="marches">${top.map((p,i) => p ? `<div class="marche m${[2,1,3][i]}"><div class="mp-nom">${esc(p.prenom)}</div><div class="mp-pts">${p.total} pts</div><div class="mp-bloc">${['🥈','🥇','🥉'][i]}</div></div>` : '<div class="marche vide"></div>').join('')}</div>
+  $('#podium').innerHTML = `<div class="marches">${top.map((p,i) => p ? `<div class="marche m${[2,1,3][i]}"><div class="mp-nom">${nomAvec(p)}</div><div class="mp-pts">${p.total} pts</div><div class="mp-bloc">${['🥈','🥇','🥉'][i]}</div></div>` : '<div class="marche vide"></div>').join('')}</div>
     <div class="titres">${cl[0] ? `<div>🏆 <b>Champion·ne de l'Avent</b> : ${esc(cl[0].prenom)}</div>` : ''}
     ${regulier ? `<div>📅 <b>Le plus régulier</b> : ${esc(regulier.prenom)} (${regulier.nb} défis)</div>` : ''}
     ${eclat ? `<div>💥 <b>Le coup d'éclat</b> : ${esc(eclat.prenom)} (${eclat.v} pts au défi n°${eclat.j})</div>` : ''}</div>
@@ -1409,7 +1581,17 @@ function demarrer(){
   etoileFilante();
   $('#btn-son').onclick = () => { Son.init(); if (!Son.timer) Son.lancerMusique(); Son.basculer(); };
   $('#btn-finale').onclick = lancerFinale; $('#fermer-finale').onclick = fermerFinale;
-  $('#btn-classement').onclick = ouvrirClassement; $('#cl-fermer').onclick = () => $('#classement').classList.add('cache');
+  $('#btn-classement').onclick = ouvrirClassement;
+  $('#btn-chat').onclick = () => { Son.init(); Chat.ouvrir(); };
+  $('#chat-fermer').onclick = () => Chat.fermer();
+  $('#chat-envoyer').onclick = () => Chat.envoyer();
+  const ta = $('#chat-texte');
+  ta.oninput = () => { ta.style.height = ''; ta.style.height = Math.min(120, ta.scrollHeight) + 'px'; };
+  ta.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && innerWidth > 700){ e.preventDefault(); Chat.envoyer(); } };
+  const em = $('.chat-emojis'); em.innerHTML = em.textContent.trim().split(/\s+/).map(e => `<button>${e}</button>`).join('');
+  em.querySelectorAll('button').forEach(b => b.onclick = () => { ta.value += b.textContent; ta.focus(); });
+  $('#cl-animal').onclick = () => { $('#classement').classList.add('cache'); ouvrirAnimaux(); };
+  setInterval(() => { if (!document.hidden && !Chat.ouvert && Session.jeton) Chat.charger(); }, 45000); $('#cl-fermer').onclick = () => $('#classement').classList.add('cache');
   $('#cl-deco').onclick = () => { if (confirmeDeco){ deconnecter(); } else { confirmeDeco = true; $('#cl-deco').textContent = 'Touche encore pour te déconnecter'; } };
   $('#p-fermer').onclick = fermerPanneau; $('#panneau .voile').onclick = fermerPanneau; $('#classement .voile').onclick = () => $('#classement').classList.add('cache');
   $('#p-entrainer').onclick = () => lancerPartie(jourPanneau, false);
@@ -1432,11 +1614,11 @@ function demarrer(){
   $('#cx-retour').onclick = () => etapeConnexion(1);
   $('#cx-valider').onclick = async () => {
     const b = $('#cx-valider'); b.disabled = true;
-    try { const r = await API.appel('connexion', {email:Session.email, code:$('#cx-code').value}); Session.jeton = r.jeton; Session.prenom = r.prenom; stock.set(CLE_SESSION, Session); etapeConnexion(3); Son.init(); Son.carillon(79); rafraichir(true); }
+    try { const r = await API.appel('connexion', {email:Session.email, code:$('#cx-code').value}); Session.jeton = r.jeton; Session.prenom = r.prenom; stock.set(CLE_SESSION, Session); etapeConnexion(3); Son.init(); Son.carillon(79); rafraichir(true); Chat.charger(); }
     catch(e){ toast(e.message, 4000); }
     b.disabled = false;
   };
-  if (Session.jeton) rafraichir(true);
+  if (Session.jeton){ rafraichir(true); Chat.charger(); }
   $('#entrer').onclick = () => {
     Son.init(); Son.lancerMusique(0); Son.carillon(72);
     $('#intro').classList.add('part'); setTimeout(()=>$('#intro').remove(), 1000);
@@ -1444,6 +1626,7 @@ function demarrer(){
     setTimeout(lancerTraineau, 4000); setTimeout(chatALaFenetre, 9000);
     let k = 0; for (let j=1;j<=23;j++) if (ouvertes.has(j)){ const el = decoEls[j]; el.classList.remove('la'); setTimeout(()=>{ el.classList.add('la','apparait'); setTimeout(()=>el.classList.remove('apparait'),1100); }, 600 + (k++)*120); }
     if (estNoel() && !stock.get('defi-finale-' + ANNEE, false)) setTimeout(lancerFinale, 1800);
+    else setTimeout(function verifAnimal(){ if (!etatCharge) return setTimeout(verifAnimal, 800); if (!moi().animal) ouvrirAnimaux(); }, 1500);
   };
 }
 let confirmeDeco = false;
