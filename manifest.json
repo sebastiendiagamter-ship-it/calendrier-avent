@@ -1,6 +1,6 @@
 {
-  "name": "La Forêt enchantée",
-  "short_name": "Forêt enchantée",
+  "name": "Le Défi de l'Avent",
+  "short_name": "Défi de l'Avent",
   "start_url": "./",
   "display": "standalone",
   "orientation": "any",

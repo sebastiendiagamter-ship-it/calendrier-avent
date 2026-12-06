@@ -1,5 +1,0 @@
-Déposez ici les 24 photos du calendrier, nommées :
-jour01.jpg, jour02.jpg, jour03.jpg … jour24.jpg
-
-Tant qu'une photo manque, une image provisoire s'affiche à sa place.
-Conseil : des photos en hauteur (format portrait) rendent le mieux.

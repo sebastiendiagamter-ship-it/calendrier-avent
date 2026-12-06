@@ -3,19 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>La Forêt enchantée</title>
+<title>Le Défi de l'Avent</title>
 <meta name="theme-color" content="#0a1433">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Forêt enchantée">
+<meta name="apple-mobile-web-app-title" content="Défi de l'Avent">
 <link rel="apple-touch-icon" href="icone-180.png">
 <link rel="icon" type="image/png" href="icone-192.png">
 <link rel="manifest" href="manifest.json">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@600;800&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
-<script src="contenu.js"></script>
+<script src="config.js"></script>
+<script src="jeux.js"></script>
 <style>
 :root{
   --nuit1:#050b24; --nuit2:#0d1d4f; --nuit3:#1b3a7a;
@@ -251,6 +252,165 @@ button{font-family:inherit;cursor:pointer}
 .intro-son{margin-top:22px!important;font-size:14px!important;opacity:.7!important}
 
 #fx{position:fixed;inset:0;z-index:30;pointer-events:none}
+/* ---------- DÉFI : boules dorées ---------- */
+.boule .anneau-or{opacity:0;transform-box:fill-box;transform-origin:center}
+.boule.doree .anneau-or{opacity:1;animation:tourne 7s linear infinite}
+.lien{background:none;border:none;color:inherit;text-decoration:underline;opacity:.75;font-size:14px;margin-top:10px;padding:6px}
+#aide b{color:var(--or2)}
+
+/* ---------- Connexion ---------- */
+.intro-boite{width:min(92vw,420px)}
+.cx{display:flex;flex-direction:column;gap:10px;align-items:stretch}
+.cx input{font:inherit;font-size:17px;font-weight:700;text-align:center;padding:14px 16px;border-radius:14px;border:2px solid rgba(255,255,255,.35);
+  background:rgba(255,255,255,.95);color:#1b2a55;outline:none;-webkit-user-select:text;user-select:text}
+.cx input:focus{border-color:var(--or)}
+#cx-code{letter-spacing:8px;font-size:24px}
+.cx-info{margin:0 0 4px!important;font-size:15px!important}
+.cx-info small{opacity:.75;font-weight:600}
+.btn-principal,#entrer{border:none;border-radius:999px;padding:15px 26px;font-size:18px;font-weight:800;color:#fff;
+  background:linear-gradient(135deg,#e23b4c,#a51b2b);box-shadow:0 0 0 3px rgba(255,255,255,.25),0 10px 30px rgba(214,40,57,.55)}
+.btn-principal:disabled{opacity:.6}
+#intro-bonjour{font-size:20px!important;margin:0 0 16px!important}
+
+/* ---------- Panneaux (jour, classement) ---------- */
+#panneau,#classement{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center}
+#panneau .voile,#classement .voile{position:absolute;inset:0;background:rgba(3,6,20,.72);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);animation:fondu .3s ease both}
+#panneau .carte,#classement .carte{position:relative}
+.p-jeu{display:flex;gap:12px;align-items:center;margin:4px 6px 8px}
+.p-ico{font-size:46px;flex:none;width:68px;height:68px;border-radius:18px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#1b3a7a,#0d1d4f);box-shadow:0 6px 14px rgba(0,0,0,.2)}
+.p-jeu h3{margin:0 0 4px;font-size:19px;color:#1b2a55}
+.p-jeu p{margin:0;font-size:14.5px;line-height:1.35;color:#4a4060}
+.p-dore{margin:6px 6px 4px;padding:8px 12px;border-radius:12px;background:linear-gradient(135deg,#fff3c4,#ffe08a);color:#7a5a08;font-weight:800;font-size:14px;text-align:center}
+#p-resultat h4,#fin-podium h4{margin:14px 6px 6px;font-size:14px;text-transform:uppercase;letter-spacing:.06em;color:#8a7a5c}
+.mon-score{margin:10px 6px 0;padding:10px;border-radius:12px;background:#eef6ee;text-align:center;font-size:17px}
+.mon-score b{color:#1e7a4a}
+.podium-jour{list-style:none;margin:0 4px 8px;padding:0}
+.podium-jour li{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;font-weight:700}
+.podium-jour li:nth-child(odd){background:rgba(43,33,64,.05)}
+.podium-jour li.moi{background:#fff1c9;box-shadow:inset 0 0 0 2px #f4c95d}
+.podium-jour .rang{width:30px;text-align:center;font-size:18px}
+.podium-jour .nom{flex:1;display:flex;flex-direction:column}
+.podium-jour .nom small{font-weight:600;font-size:12px;color:#8a7a5c}
+.podium-jour b{font-size:17px;color:#b3202f}
+.podium-jour.grand li{padding:11px 12px;font-size:17px}
+.pas-joue,.vide,.cl-note{margin:4px 8px 10px;font-size:13px;color:#8a7a5c}
+.secondaire{display:block;width:100%;margin-top:8px;border:none;border-radius:14px;padding:12px;font-weight:800;font-size:15px;color:#1b2a55;background:rgba(27,42,85,.08)}
+.retour{margin-top:10px}
+#p-jouer.confirme{background:linear-gradient(135deg,#f4c95d,#e0752d);animation:respire 1.2s ease-in-out infinite}
+#classement .lien{color:#8a7a5c;display:block;margin:4px auto 0}
+
+/* ---------- Écran de jeu ---------- */
+#jeu{position:fixed;inset:0;z-index:22;display:flex;flex-direction:column;
+  background:radial-gradient(120% 80% at 50% 0%,#24468f 0%,#0d1d4f 55%,#050b24 100%)}
+.jeu-barre{position:relative;z-index:5;display:flex;align-items:center;gap:10px;padding:calc(var(--haut) + 10px) 12px 8px}
+.jeu-titre{flex:1;min-width:0;font-weight:800;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jeu-hud{display:flex;gap:6px}
+.jeu-hud span{background:rgba(255,255,255,.14);border-radius:999px;padding:6px 10px;font-weight:800;font-size:14px;white-space:nowrap}
+.jeu-hud span:empty{display:none}
+#mode-badge{align-self:center;font-size:12px;font-weight:800;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.12);margin-bottom:4px}
+#mode-badge.vrai{background:#d62839}
+#jeu-zone{position:relative;flex:1;min-height:0;margin:0 0 calc(var(--bas) + 6px);display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;touch-action:none}
+.jeu-canvas{position:absolute;inset:0;display:block;touch-action:none}
+#jeu-decompte{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Mountains of Christmas',cursive;font-size:96px;color:var(--or2);
+  text-shadow:0 0 30px rgba(244,201,93,.8);pointer-events:none;z-index:3}
+#jeu-decompte.pop{animation:decompte .6s ease-out}
+@keyframes decompte{0%{transform:scale(2.2);opacity:0}40%{transform:scale(1);opacity:1}100%{transform:scale(.9);opacity:.9}}
+#jeu-fin{position:absolute;inset:0;z-index:4;display:flex;align-items:center;justify-content:center;background:rgba(3,6,20,.6);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.fin-boite{text-align:center}
+.fin-titre{font-family:'Mountains of Christmas',cursive;font-size:38px;color:#b3202f}
+.fin-points{font-size:44px;font-weight:800;color:#1e7a4a;margin:2px 0}
+.fin-detail{font-size:15px;color:#4a4060;font-weight:700}
+.fin-note{font-size:13px;color:#8a7a5c;margin-top:4px}
+#fin-podium{text-align:left}
+
+/* Memory */
+.mem-grille{display:grid;grid-template-columns:repeat(4,var(--s));gap:8px}
+.mem-carte{width:var(--s);height:var(--s);border:none;border-radius:14px;position:relative;padding:0;background:none;perspective:600px}
+.mem-carte span{position:absolute;inset:0;border-radius:14px;display:flex;align-items:center;justify-content:center;backface-visibility:hidden;-webkit-backface-visibility:hidden;transition:transform .35s}
+.mem-carte .dos{background:linear-gradient(135deg,#d62839,#8a1424);color:#ffe39a;font-size:calc(var(--s)*.4);box-shadow:inset 0 0 0 3px rgba(255,227,154,.5)}
+.mem-carte .face{background:#fffdf6;font-size:calc(var(--s)*.55);transform:rotateY(180deg)}
+.mem-carte.vue .dos,.mem-carte.ok .dos{transform:rotateY(180deg)}
+.mem-carte.vue .face,.mem-carte.ok .face{transform:rotateY(360deg)}
+.mem-carte.ok .face{box-shadow:inset 0 0 0 3px #7dff8a;animation:tape .4s}
+
+/* Quiz */
+.quiz,.mots{width:min(94vw,520px);padding:0 6px;display:flex;flex-direction:column;gap:12px}
+.quiz-num{font-weight:800;font-size:13px;opacity:.75;text-align:center}
+.quiz-barre{height:8px;border-radius:8px;background:rgba(255,255,255,.15);overflow:hidden}
+.quiz-barre i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#7dff8a,#ffd24d);transition:width .1s linear}
+.quiz h3{margin:4px 0;font-size:clamp(19px,5.2vw,24px);line-height:1.25;text-align:center}
+.quiz-rep{display:flex;flex-direction:column;gap:9px}
+.quiz-btn{border:none;border-radius:14px;padding:14px;font-size:17px;font-weight:800;background:rgba(255,255,255,.95);color:#1b2a55;transition:all .2s}
+.quiz-btn.bon{background:#2fbf71;color:#fff;transform:scale(1.03)}
+.quiz-btn.faux{background:#e2452f;color:#fff;animation:non-h .4s}
+@keyframes non-h{20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(4px)}}
+
+/* Lutins */
+.lut-grille{display:grid;grid-template-columns:repeat(3,var(--s));gap:12px}
+.lut-trou{width:var(--s);height:var(--s);border:none;border-radius:16px 16px 10px 10px;position:relative;overflow:hidden;padding:0;
+  background:linear-gradient(#ffd56b,#f0a92e);box-shadow:inset 0 0 0 6px #7a4a2a,inset 0 0 0 9px #5a3320,0 8px 16px rgba(0,0,0,.35)}
+.lut-trou::after{content:"";position:absolute;left:0;right:0;top:0;height:14px;background:#fff;border-radius:16px 16px 0 0}
+.lut-perso{position:absolute;left:0;right:0;bottom:-90%;font-size:calc(var(--s)*.62);transition:bottom .12s ease-out;line-height:1}
+.lut-trou.sorti .lut-perso{bottom:6%}
+.lut-trou.tape{animation:tape .25s}
+
+/* Guirlande */
+.simon{display:grid;grid-template-columns:repeat(2,var(--s));gap:18px;margin-top:10px}
+.ampoule{width:var(--s);height:var(--s);border:none;border-radius:50% 50% 46% 46%;background:var(--c);opacity:.35;transition:opacity .1s,transform .1s;
+  box-shadow:inset -10px -14px 0 rgba(0,0,0,.15),inset 8px 10px 0 rgba(255,255,255,.25)}
+.ampoule.on{opacity:1;transform:scale(1.06);box-shadow:0 0 40px var(--c),0 0 80px var(--c),inset 8px 10px 0 rgba(255,255,255,.35)}
+.ampoule.rate{animation:non-h .4s}
+.ampoule.indice{animation:clignote .35s steps(1) 4}
+.simon-info{margin-top:18px;font-weight:800;font-size:18px}
+
+/* Taquin */
+.taquin{position:relative;width:var(--t);height:var(--t);border-radius:12px;background:rgba(255,255,255,.12);box-shadow:0 0 0 4px #fff,0 0 0 7px var(--or)}
+.piece{position:absolute;width:33.333%;height:33.333%;border:2px solid rgba(255,255,255,.65);border-radius:8px;padding:0;transition:left .15s,top .15s;background-repeat:no-repeat}
+.piece b{position:absolute;left:4px;top:2px;font-size:12px;color:#fff;text-shadow:0 1px 3px #000;opacity:.85}
+.taquin.gagne .piece{border-color:transparent;border-radius:0}
+.taquin-modele{display:flex;align-items:center;gap:8px;margin-top:14px;font-size:13px;font-weight:800;opacity:.85}
+.taquin-modele img{width:64px;height:64px;border-radius:8px;box-shadow:0 0 0 2px #fff}
+
+/* Mots */
+.mots-cases,.mots-lettres{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.mots-case,.mots-tuile{width:var(--l);height:calc(var(--l)*1.15);border:none;border-radius:10px;font-size:calc(var(--l)*.6);font-weight:800;display:inline-flex;align-items:center;justify-content:center}
+.mots-case{background:rgba(255,255,255,.15);color:#fff;box-shadow:inset 0 -3px 0 rgba(255,255,255,.4)}
+.mots-case.montre{background:rgba(226,69,47,.35)}
+.mots-cases.bon .mots-case{background:#2fbf71}
+.mots-cases.faux{animation:non-h .4s}
+.mots-tuile{background:#fffdf6;color:#1b2a55;box-shadow:0 4px 0 #c9b98f}
+.mots-tuile:disabled{opacity:.2}
+.mots-lettres{margin-top:16px}
+.mots-indice{text-align:center;font-weight:700;min-height:1.3em;color:var(--or2)}
+.mots-passer{align-self:center;background:none;border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:999px;padding:7px 16px;font-weight:700}
+
+/* Intrus */
+.intrus{display:grid;grid-template-columns:repeat(var(--n),var(--s))}
+.intrus-c{width:var(--s);height:var(--s);border:none;background:none;font-size:calc(var(--s)*.68);padding:0;line-height:1}
+.intrus-c.faux{animation:non-h .4s;background:rgba(226,69,47,.35);border-radius:10px}
+
+/* Labyrinthe */
+.pad{position:absolute;bottom:4px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:4px;z-index:2}
+.pad div{display:flex;gap:56px}
+.pad button{width:52px;height:46px;border:none;border-radius:12px;background:rgba(255,255,255,.18);color:#fff;font-size:20px}
+
+/* ---------- Grand final : podium ---------- */
+#podium{width:min(92vw,520px);opacity:0;transition:opacity 1.2s;z-index:2;max-height:72vh;overflow:auto}
+#finale.podium-on #podium{opacity:1}
+#finale.podium-on h2{font-size:clamp(30px,8vw,52px);position:absolute;top:calc(var(--haut) + 14px)}
+.marches{display:flex;align-items:flex-end;justify-content:center;gap:8px;margin-top:70px}
+.marche{flex:1;max-width:150px;text-align:center}
+.mp-nom{font-weight:800;font-size:18px}
+.mp-pts{font-size:13px;opacity:.85;margin-bottom:6px}
+.mp-bloc{border-radius:12px 12px 0 0;display:flex;align-items:flex-start;justify-content:center;padding-top:10px;font-size:34px;
+  background:linear-gradient(#f4c95d,#c98e1e);box-shadow:inset 0 4px 0 rgba(255,255,255,.4);animation:monte 1.2s cubic-bezier(.3,1.4,.5,1) both}
+.m1 .mp-bloc{height:150px}.m2 .mp-bloc{height:110px;background:linear-gradient(#e3e9f1,#9aa8ba)}.m3 .mp-bloc{height:80px;background:linear-gradient(#e8a86b,#a8622a)}
+@keyframes monte{from{transform:scaleY(0);transform-origin:bottom}to{transform:scaleY(1);transform-origin:bottom}}
+.titres{margin:18px 4px 10px;display:flex;flex-direction:column;gap:8px;font-size:15px}
+.titres div{background:rgba(255,255,255,.1);border-radius:12px;padding:10px 12px}
+#finale .podium-jour li{color:#fff}
+#finale .podium-jour b{color:var(--or2)}
+
 </style>
 </head>
 <body>
@@ -276,42 +436,85 @@ button{font-family:inherit;cursor:pointer}
 </div>
 
 <header id="barre">
-  <div class="titre" id="titre">La Forêt enchantée</div>
+  <div class="titre" id="titre">Le Défi de l'Avent</div>
   <div id="compteur">…</div>
   <button id="btn-finale" class="rond cache" aria-label="Le grand final">🎆</button>
+  <button id="btn-classement" class="rond" aria-label="Classement">🏆</button>
   <button id="btn-son" class="rond" aria-label="Couper la musique">🔊</button>
 </header>
 <div id="aide"></div>
 <div id="chanson"></div>
 <div id="toast"></div>
 
-<div id="modale" class="cache">
+<div id="panneau" class="cache">
   <div class="voile"></div>
-  <div class="rayons"></div>
-  <div class="cadeau" id="cadeau"><div class="couvercle"><div class="noeud"></div></div><div class="boite"></div></div>
-  <p class="consigne" id="consigne">Touche le paquet !</p>
-  <div class="carte cache" id="carte">
-    <button class="fermer" id="fermer" aria-label="Fermer">✕</button>
-    <div class="carte-tete"><span class="carte-jour" id="carte-jour"></span><span class="carte-date" id="carte-date"></span></div>
-    <div class="cadre" id="cadre"></div>
-    <p class="message" id="message"></p>
-    <p class="signature" id="signature"></p>
-    <button class="retour" id="retour">Retour à la forêt ✨</button>
+  <div class="carte">
+    <button class="fermer" id="p-fermer" aria-label="Fermer">✕</button>
+    <div class="carte-tete"><span class="carte-jour" id="p-jour"></span><span class="carte-date" id="p-date"></span></div>
+    <div class="p-jeu"><div class="p-ico" id="p-ico"></div><div><h3 id="p-nom"></h3><p id="p-regle"></p></div></div>
+    <div class="p-dore" id="p-dore">✨ Boule dorée : les points comptent double !</div>
+    <div id="p-resultat"></div>
+    <button class="retour" id="p-jouer">Jouer pour de vrai</button>
+    <button class="secondaire" id="p-entrainer">S'entraîner (ne compte pas)</button>
+  </div>
+</div>
+
+<div id="jeu" class="cache">
+  <div class="jeu-barre">
+    <button id="jeu-quitter" class="rond" aria-label="Quitter">✕</button>
+    <div class="jeu-titre" id="jeu-titre"></div>
+    <div class="jeu-hud"><span id="hud-g"></span><span id="hud-d"></span></div>
+  </div>
+  <div id="mode-badge"></div>
+  <div id="jeu-zone"></div>
+  <div id="jeu-decompte" class="cache"></div>
+  <div id="jeu-fin" class="cache">
+    <div class="carte fin-boite">
+      <div class="fin-titre" id="fin-titre"></div>
+      <div class="fin-points" id="fin-points"></div>
+      <div class="fin-detail" id="fin-detail"></div>
+      <div class="fin-note" id="fin-note"></div>
+      <div id="fin-podium"></div>
+      <button class="retour" id="fin-ok">Retour à la forêt ✨</button>
+      <button class="secondaire" id="fin-rejouer">Rejouer pour le fun</button>
+    </div>
+  </div>
+</div>
+
+<div id="classement" class="cache">
+  <div class="voile"></div>
+  <div class="carte">
+    <button class="fermer" id="cl-fermer" aria-label="Fermer">✕</button>
+    <div class="carte-tete"><span class="carte-jour">Classement 🏆</span></div>
+    <div id="cl-liste"></div>
+    <p class="cl-note" id="cl-note"></p>
+    <button class="lien" id="cl-deco">Se déconnecter</button>
   </div>
 </div>
 
 <div id="finale" class="cache">
   <button class="fermer" id="fermer-finale" aria-label="Fermer">✕</button>
   <h2>Joyeux Noël !</h2>
-  <div id="diapo"></div>
+  <div id="podium"></div>
 </div>
 
 <div id="intro">
-  <div>
+  <div class="intro-boite">
     <div class="intro-etoile">★</div>
-    <h1 id="intro-titre">La Forêt enchantée</h1>
+    <h1 id="intro-titre">Le Défi de l'Avent</h1>
     <p id="intro-sous"></p>
-    <button id="entrer">Entrer dans la forêt</button>
+    <div id="cx-1" class="cx">
+      <input type="email" id="cx-email" placeholder="Ton adresse email" autocomplete="email" autocapitalize="off" spellcheck="false">
+      <button id="cx-envoyer" class="btn-principal">Recevoir mon code</button>
+    </div>
+    <div id="cx-2" class="cx cache">
+      <p class="cx-info">Code envoyé à <b id="cx-a"></b><br><small>Regarde dans tes mails (et dans les spams).</small></p>
+      <input id="cx-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="Code à 6 chiffres">
+      <button id="cx-valider" class="btn-principal">Valider</button>
+      <button id="cx-retour" class="lien">Changer d'adresse</button>
+    </div>
+    <p id="intro-bonjour" class="cache"></p>
+    <button id="entrer" class="cache">Entrer dans la forêt</button>
     <p class="intro-son">🔊 Monte le son pour la musique</p>
   </div>
 </div>
@@ -321,7 +524,7 @@ button{font-family:inherit;cursor:pointer}
 <script>
 (function(){
 "use strict";
-const CFG = window.CALENDRIER || {annee:2026,titre:"La Forêt enchantée",sousTitre:"",signature:"",jours:[]};
+const CFG = Object.assign({annee:2026, titre:"Le Défi de l'Avent", sousTitre:"", api:""}, window.DEFI || {});
 const ANNEE = CFG.annee || 2026;
 const $ = s => document.querySelector(s);
 const rnd = (a,b) => a + Math.random()*(b-a);
@@ -359,12 +562,8 @@ function jourCourant(){ const d = aujourdhui(); if (d.a===ANNEE && d.m===12) ret
 const JOURS_SEM = ['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
 function dateTexte(j){ const d = new Date(ANNEE, 11, j); return JOURS_SEM[d.getDay()] + ' ' + (j===1?'1er':j) + ' décembre'; }
 
-const CLE_OUV = 'village-noel-' + ANNEE + (APERCU!==null ? '-apercu' : '') + '-ouvertes';
-let ouvertes = new Set(stock.get(CLE_OUV, []));
-// en aperçu, les jours précédents sont déjà ouverts pour voir la forêt se remplir
-if (APERCU !== null) for (let j=1; j<=Math.min(APERCU-1, 24); j++) ouvertes.add(j);
-function sauver(){ stock.set(CLE_OUV, [...ouvertes]); }
-function contenu(j){ return (CFG.jours||[]).find(x => x.jour===j) || {jour:j, photo:'', message:''}; }
+
+let ouvertes = new Set();
 
 /* =========================================================
    SON : boîte à musique (Web Audio, mélodies traditionnelles)
@@ -392,20 +591,20 @@ function parse(s, tr){ let t=0; return s.trim().split(/\s+/).map(tok => { const 
 CHANSONS.forEach(c => { c.m = parse(c.mel, c.tr); c.b = parse(c.bas, 0); c.long = c.m.reduce((s,e)=>s+e.d,0); });
 
 const Son = {
-  ctx:null, actif: stock.get('village-son', true), chanson:0, debut:0, iM:0, iB:0, timer:null,
+  ctx:null, enPause:false, actif: stock.get('village-son', true), chanson:0, debut:0, iM:0, iB:0, timer:null,
   init(){
     if (this.ctx) { this.ctx.resume && this.ctx.resume(); return; }
     try{ if (navigator.audioSession) navigator.audioSession.type = 'playback'; }catch(e){}
     const AC = window.AudioContext || window.webkitAudioContext; if(!AC) return;
     const c = this.ctx = new AC();
     this.maitre = c.createGain(); this.maitre.gain.value = this.actif ? 1 : 0; this.maitre.connect(c.destination);
-    this.musique = c.createGain(); this.musique.gain.value = .32;
+    this.musique_g = c.createGain(); this.musique_g.gain.value = .32;
     this.effets = c.createGain(); this.effets.gain.value = .55;
     // réverbération douce
     const rev = c.createConvolver(), len = c.sampleRate*2.4, buf = c.createBuffer(2,len,c.sampleRate);
     for (let ch=0; ch<2; ch++){ const d = buf.getChannelData(ch); for (let i=0;i<len;i++) d[i] = (Math.random()*2-1)*Math.pow(1-i/len, 3); }
     rev.buffer = buf; const wet = c.createGain(); wet.gain.value = .32; rev.connect(wet); wet.connect(this.maitre);
-    [this.musique, this.effets].forEach(g => { g.connect(this.maitre); g.connect(rev); });
+    [this.musique_g, this.effets].forEach(g => { g.connect(this.maitre); g.connect(rev); });
     const nb = c.sampleRate; this.bruit = c.createBuffer(1, nb, c.sampleRate); const nd = this.bruit.getChannelData(0); for (let i=0;i<nb;i++) nd[i] = Math.random()*2-1;
     // déblocage iOS
     const o = c.createOscillator(), g = c.createGain(); g.gain.value = 0; o.connect(g); g.connect(c.destination); o.start(); o.stop(c.currentTime+.05);
@@ -432,13 +631,13 @@ const Son = {
   rejouer(){ if (this.ctx && this.timer) { this.debut = this.ctx.currentTime + .3; this.iM = 0; this.iB = 0; } },
   annonce(){ const el = $('#chanson'); el.textContent = '♪ ' + CHANSONS[this.chanson].nom; el.classList.add('vu'); clearTimeout(this._an); this._an = setTimeout(()=>el.classList.remove('vu'), 4500); },
   tic(){
-    if (!this.ctx || !this.actif || this.ctx.state !== 'running') return;
+    if (!this.ctx || !this.actif || this.enPause || this.ctx.state !== 'running') return;
     const c = CHANSONS[this.chanson], spb = 60/c.tempo, horizon = this.ctx.currentTime + .35;
     while (this.iM < c.m.length && this.debut + c.m[this.iM].t*spb < horizon){
-      const e = c.m[this.iM++]; if (e.n !== null) this.note(Math.max(this.debut + e.t*spb, this.ctx.currentTime), e.n, .32, this.musique, Math.max(1.2, e.d*spb*1.6));
+      const e = c.m[this.iM++]; if (e.n !== null) this.note(Math.max(this.debut + e.t*spb, this.ctx.currentTime), e.n, .32, this.musique_g, Math.max(1.2, e.d*spb*1.6));
     }
     while (this.iB < c.b.length && this.debut + c.b[this.iB].t*spb < horizon){
-      const e = c.b[this.iB++]; if (e.n !== null) this.note(Math.max(this.debut + e.t*spb, this.ctx.currentTime), e.n, .2, this.musique, Math.max(1.4, e.d*spb*1.3));
+      const e = c.b[this.iB++]; if (e.n !== null) this.note(Math.max(this.debut + e.t*spb, this.ctx.currentTime), e.n, .2, this.musique_g, Math.max(1.4, e.d*spb*1.3));
     }
     if (this.iM >= c.m.length && this.ctx.currentTime > this.debut + (c.long + 2.5)*spb){
       this.chanson = (this.chanson + 1) % CHANSONS.length; this.debut = this.ctx.currentTime + .3; this.iM = 0; this.iB = 0; this.annonce();
@@ -450,6 +649,7 @@ const Son = {
     majBoutonSon();
   },
   ok(){ return this.ctx && this.actif; },
+  musique(on){ this.enPause = !on; if (this.ctx) this.musique_g.gain.setTargetAtTime(on ? .32 : 0, this.ctx.currentTime, .1); if (on) this.rejouer(); },
   // --- Effets ---
   carillon(base){ if(!this.ok()) return; const t=this.ctx.currentTime; [0,4,7,12,16,19].forEach((d,i)=>this.note(t+i*.07,(base||76)+d,.3,this.effets,1.4)); },
   ping(m,vol){ if(!this.ok()) return; this.note(this.ctx.currentTime, m, vol||.25, this.effets, 1); },
@@ -765,12 +965,12 @@ function construireSapin(){
       const motif = j % 3 === 0 ? `<path d="M-33 -4q33 12 66 0v8q-33 12-66 0Z" fill="rgba(255,255,255,.35)"/>`
                   : j % 3 === 1 ? `<path d="M-30 6q30 -10 60 0" stroke="rgba(255,240,190,.75)" stroke-width="4" fill="none" stroke-dasharray="2 6" stroke-linecap="round"/>`
                   : `<circle r="26" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="3" stroke-dasharray="5 7"/>`;
-      s += `<g class="boule" data-jour="${j}" transform="translate(${x} ${yy})" role="button" aria-label="Jour ${j}">
+      s += `<g class="boule" data-jour="${j}" transform="translate(${x} ${yy})" role="button" aria-label="Défi ${j}">
         <g class="balance" style="--dur:${rnd(3.2,4.8).toFixed(2)}s;--del:-${rnd(0,4).toFixed(2)}s">
           <path d="M0 -58V-40" stroke="#e6cf8f" stroke-width="2"/>
           <circle class="halo" r="50" fill="url(#g-halo)"/>
           <rect x="-9" y="-44" width="18" height="11" rx="3" fill="#e9c46a" stroke="#a87f2a" stroke-width="1.5"/>
-          <circle r="34" fill="url(#gb${c})"/>${motif}
+          <circle class="anneau-or" r="41" fill="none" stroke="#ffe07a" stroke-width="4" stroke-dasharray="7 6"/><circle r="34" fill="url(#gb${c})"/>${motif}
           <ellipse cx="-12" cy="-13" rx="10" ry="6.5" fill="#fff" opacity=".55" transform="rotate(-30 -12 -13)"/>
           <circle class="givre" r="34" fill="url(#givre)"/>
           <text class="num" y="12">${j}</text>
@@ -834,18 +1034,78 @@ function dessinerForet(){
 function place(el,x,y,w,h,z){ el.style.left=x+'px'; el.style.top=y+'px'; el.style.width=w+'px'; el.style.height=h+'px'; el.style.zIndex=z; }
 
 /* =========================================================
-   ÉTATS DES BOULES + TEXTES
+   PROGRAMME DES DÉFIS
    ========================================================= */
+const PROGRAMME = {1:['flocons',1],2:['memory',1],3:['quiz',1],4:['lutins',1],5:['cadeaux',1],6:['simon',1],7:['taquin',1],8:['traineau',1],
+  9:['mots',1],10:['intrus',1],11:['rythme',1],12:['labyrinthe',1],13:['flocons',2],14:['memory',2],15:['quiz',2],16:['lutins',2],17:['cadeaux',2],
+  18:['simon',2],19:['taquin',2],20:['traineau',2],21:['mots',2],22:['intrus',2],23:['rythme',2],24:['labyrinthe',2]};
+const estDore = j => new Date(ANNEE, 11, j).getDay() === 0 || j === 24;
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+
+/* =========================================================
+   CONNEXION + SCORES (serveur Google, ou mode démo)
+   ========================================================= */
+const CLE_SESSION = 'defi-session-' + ANNEE;
+const Session = Object.assign({jeton:null, prenom:'', email:''}, stock.get(CLE_SESSION, {}));
+const Demo = {
+  cle: 'defi-demo-' + ANNEE + (APERCU !== null ? '-' + APERCU : ''),
+  data(){
+    let d = stock.get(this.cle, null);
+    if (!d){
+      d = {joueurs: ['Toi','Mamie','Papi','Maman','Chloé','Lola'].map((p,i) => ({id:i, prenom:p, jours:{}}))};
+      const jc = Math.min(jourCourant(), 24);
+      d.joueurs.slice(1).forEach(p => { for (let j=1;j<=jc;j++) if (Math.random() < .75) p.jours[j] = Math.round(rnd(35,100))*(estDore(j)?2:1); });
+      stock.set(this.cle, d);
+    }
+    return d;
+  },
+  async appel(a, x){
+    await pause(300); const d = this.data();
+    if (a === 'code') return {ok:true};
+    if (a === 'connexion'){ if (String(x.code).trim() !== '000000') throw new Error('Code incorrect (en démo, le code est 000000)'); return {jeton:'demo', prenom:'Toi'}; }
+    if (a === 'etat') return {moi:0, prenom:'Toi', joueurs:d.joueurs};
+    if (a === 'debut'){ if (d.joueurs[0].jours[x.jour] !== undefined) throw new Error('Tu as déjà joué ce défi'); d.joueurs[0].jours[x.jour] = 0; stock.set(this.cle, d); return {ok:true}; }
+    if (a === 'score'){ const p = Math.max(0, Math.min(100, Math.round(x.points)))*(estDore(x.jour)?2:1); d.joueurs[0].jours[x.jour] = p; stock.set(this.cle, d); return {points:p}; }
+  }
+};
+const API = {
+  demo: !CFG.api,
+  async appel(action, data){
+    if (this.demo) return Demo.appel(action, data || {});
+    const r = await fetch(CFG.api, {method:'POST', body: JSON.stringify(Object.assign({action}, data || {}))});
+    const j = await r.json(); if (j.erreur) throw new Error(j.erreur); return j;
+  }
+};
+let ETAT = {moi:null, joueurs:[]}, etatCharge = false;
+const totalDe = p => Object.values(p.jours || {}).reduce((s,v) => s + (Number(v)||0), 0);
+const moi = () => ETAT.joueurs.find(p => p.id === ETAT.moi) || {jours:{}};
+function classement(){ return ETAT.joueurs.map(p => ({...p, total: totalDe(p), nb: Object.keys(p.jours||{}).length})).sort((a,b) => b.total - a.total || b.nb - a.nb); }
+async function rafraichir(silencieux){
+  if (!Session.jeton) return;
+  try { ETAT = await API.appel('etat', {jeton:Session.jeton}); etatCharge = true; }
+  catch(e){ if (/jeton/i.test(e.message)) { deconnecter(); return; } if (!silencieux) toast('Pas de connexion pour le moment, réessaie dans un instant'); }
+  majEtats(); animerNouveaux();
+}
+function deconnecter(){ Session.jeton = null; Session.prenom = ''; stock.set(CLE_SESSION, {}); location.reload(); }
+
+/* =========================================================
+   ÉTATS DES BOULES, DE LA FORÊT ET DES TEXTES
+   ========================================================= */
+let premierAffichage = true;
 function majEtats(){
-  const jc = jourCourant();
+  const jc = jourCourant(), mj = moi().jours || {};
   document.querySelectorAll('.boule').forEach(b => {
-    const j = parseInt(b.dataset.jour,10), dispo = estDispo(j), ouv = ouvertes.has(j);
-    b.classList.toggle('verrou', !dispo); b.classList.toggle('dispo', dispo && !ouv);
-    b.classList.toggle('ouverte', ouv); b.classList.toggle('aujourdhui', dispo && !ouv && j===Math.min(jc,24));
-    if (dispo && !ouv && j!==jc) b.style.setProperty('--amp','6deg'); else b.style.removeProperty('--amp');
+    const j = parseInt(b.dataset.jour,10), dispo = estDispo(j), joue = mj[j] !== undefined;
+    b.classList.toggle('verrou', !dispo); b.classList.toggle('dispo', dispo && !joue); b.classList.toggle('ouverte', joue);
+    b.classList.toggle('aujourdhui', dispo && !joue && j === Math.min(jc,24)); b.classList.toggle('doree', estDore(j) && !joue);
+    if (dispo && !joue && j !== jc) b.style.setProperty('--amp','6deg'); else b.style.removeProperty('--amp');
   });
-  for (let j=1;j<=23;j++) decoEls[j].classList.toggle('la', ouvertes.has(j));
-  $('#etoile-sapin').classList.toggle('allumee', ouvertes.has(24));
+  // la forêt grandit avec les points de toute la famille
+  const totalFamille = ETAT.joueurs.reduce((s,p) => s + totalDe(p), 0), nb = Math.max(1, ETAT.joueurs.length), seuil = nb*55;
+  const nbDeco = Math.min(23, Math.floor(totalFamille/seuil));
+  ouvertes = new Set(); for (let j=1;j<=nbDeco;j++) ouvertes.add(j);
+  for (let j=1;j<=23;j++){ if (!ouvertes.has(j)) decoEls[j].classList.remove('la'); else if (premierAffichage) decoEls[j].classList.add('la'); }
+  $('#etoile-sapin').classList.toggle('allumee', nbDeco >= 23 || estNoel());
   Neige.majLucioles();
   // compteur
   const d = aujourdhui(), c = $('#compteur');
@@ -853,121 +1113,135 @@ function majEtats(){
   else if (d.a===ANNEE && d.m===12){ const r = 25-d.j; c.textContent = r===1 ? "C'est demain ! 🎅" : 'J-' + r + ' avant Noël'; }
   else c.textContent = 'Ouverture le 1er déc.';
   $('#btn-finale').classList.toggle('cache', !estNoel());
-  // aide
-  const enAttente = []; for (let j=1;j<=24;j++) if (estDispo(j) && !ouvertes.has(j)) enAttente.push(j);
+  // aide : mon score et ma place
   const a = $('#aide');
-  if (enAttente.length > 1) a.textContent = enAttente.length + ' boules brillent pour toi sur le sapin ✨';
-  else if (enAttente.length === 1) a.textContent = 'Touche la boule n°' + enAttente[0] + ' qui brille ✨';
-  else if (jc === 0) a.textContent = 'Rendez-vous le 1er décembre 🎁';
-  else if (jc < 24) a.textContent = 'Reviens demain pour la boule n°' + (jc+1) + ' 🎁';
-  else a.textContent = 'La forêt est au complet ! 🎄';
+  if (etatCharge){
+    const cl = classement(), rang = cl.findIndex(p => p.id === ETAT.moi) + 1, mt = totalDe(moi());
+    let enAttente = 0; for (let j=1;j<=24;j++) if (estDispo(j) && mj[j] === undefined) enAttente++;
+    a.innerHTML = `${esc(Session.prenom || 'Toi')} : <b>${mt} pts</b> · ${rang}${rang===1?'er':'e'} sur ${cl.length}` + (enAttente ? ` · ${enAttente} défi${enAttente>1?'s':''} à jouer ✨` : '');
+  } else a.textContent = 'Chargement des scores…';
+  premierAffichage = false;
+}
+function animerNouveaux(){
+  if (occupe || document.querySelector('#intro')) return;
+  const l = []; for (let j=1;j<=23;j++) if (ouvertes.has(j) && !decoEls[j].classList.contains('la') && !decoEls[j].dataset.anim) l.push(j);
+  if (l.length) recompenses(l);
 }
 let toastT;
 function toast(txt, ms){ const t=$('#toast'); t.textContent=txt; t.classList.add('vu'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('vu'), ms||2800); }
 
+async function recompenses(nouveaux){
+  nouveaux.forEach(j => decoEls[j].dataset.anim = '1');
+  for (const j of nouveaux){
+    const el = decoEls[j]; delete el.dataset.anim; el.classList.add('la','apparait'); setTimeout(()=>el.classList.remove('apparait'), 1100);
+    const r = el.getBoundingClientRect(); Son.pop(); setTimeout(()=>Son.carillon(84), 150); FX.etincelles(r.left+r.width/2, r.top+r.height/2, 40);
+    if (nouveaux.length <= 3){ toast('La forêt s\'agrandit : ' + DECOR[j][0] + ' arrive !', 3000); await pause(1300); } else await pause(250);
+  }
+}
+
 /* =========================================================
-   OUVERTURE D'UNE BOULE
+   PANNEAU DU JOUR
    ========================================================= */
-let occupe = false;
+let occupe = false, jourPanneau = 0, confirmeT;
 function toucherBoule(j){
   if (occupe) return;
   const g = document.querySelector(`.boule[data-jour="${j}"] .balance`);
   if (!estDispo(j)){
     g.classList.remove('non'); void g.getBBox(); g.classList.add('non'); setTimeout(()=>g.classList.remove('non'),550);
-    Son.refus();
-    toast('Patience ! La boule n°' + j + ' s\'ouvrira le ' + dateTexte(j) + ' 🤫');
-    return;
+    Son.refus(); toast('Patience ! Le défi n°' + j + ' s\'ouvrira le ' + dateTexte(j) + ' 🤫'); return;
   }
   g.classList.add('tape'); setTimeout(()=>g.classList.remove('tape'),400);
-  Son.carillon(76);
-  const r = g.getBoundingClientRect(); FX.etincelles(r.left+r.width/2, r.top+r.height/2, 24);
-  ouvrir(j);
+  Son.carillon(76); const r = g.getBoundingClientRect(); FX.etincelles(r.left+r.width/2, r.top+r.height/2, 24);
+  ouvrirPanneau(j);
+}
+function podiumJour(j){
+  const l = ETAT.joueurs.filter(p => p.jours && p.jours[j] !== undefined).map(p => ({prenom:p.prenom, pts:Number(p.jours[j])||0, moi:p.id===ETAT.moi})).sort((a,b) => b.pts - a.pts);
+  const pas = ETAT.joueurs.filter(p => !p.jours || p.jours[j] === undefined).map(p => p.prenom);
+  if (!l.length) return `<p class="vide">Personne n'a encore joué ce défi.</p>`;
+  return `<ol class="podium-jour">${l.map((p,i) => `<li class="${p.moi?'moi':''}"><span class="rang">${['🥇','🥈','🥉'][i] || (i+1)}</span><span class="nom">${esc(p.prenom)}</span><b>${p.pts}</b></li>`).join('')}</ol>` +
+    (pas.length ? `<p class="pas-joue">Pas encore joué : ${pas.map(esc).join(', ')}</p>` : '');
+}
+function ouvrirPanneau(j){
+  jourPanneau = j; const [id, niv] = PROGRAMME[j], info = JEUX.infos[id], mj = moi().jours || {}, joue = mj[j] !== undefined;
+  $('#p-jour').textContent = 'Défi n°' + j; $('#p-date').textContent = dateTexte(j);
+  $('#p-ico').textContent = info.ico; $('#p-nom').textContent = info.nom + (niv > 1 ? ' · niveau 2' : '');
+  $('#p-regle').textContent = info.regle; $('#p-dore').classList.toggle('cache', !estDore(j));
+  const res = $('#p-resultat');
+  if (joue) res.innerHTML = `<div class="mon-score">Ton score : <b>${mj[j]} pts</b></div><h4>Classement du jour</h4>` + podiumJour(j);
+  else res.innerHTML = `<h4>Classement du jour</h4>` + podiumJour(j);
+  const bj = $('#p-jouer'); bj.classList.toggle('cache', joue); bj.classList.remove('confirme'); bj.textContent = 'Jouer pour de vrai';
+  $('#p-entrainer').textContent = joue ? 'Rejouer pour le fun' : "S'entraîner (ne compte pas)";
+  $('#panneau').classList.remove('cache');
+}
+function fermerPanneau(){ $('#panneau').classList.add('cache'); }
+
+/* =========================================================
+   PARTIE
+   ========================================================= */
+let partie = null, quitterT = 0;
+async function lancerPartie(j, vrai){
+  if (vrai && APERCU !== null && !API.demo){ toast("En mode aperçu, on peut seulement s'entraîner"); return; }
+  const [id, niv] = PROGRAMME[j], info = JEUX.infos[id];
+  if (vrai){
+    const bj = $('#p-jouer'); bj.disabled = true; bj.textContent = 'Un instant…';
+    try { await API.appel('debut', {jeton:Session.jeton, jour:j}); }
+    catch(e){ bj.disabled = false; bj.textContent = 'Jouer pour de vrai'; bj.classList.remove('confirme'); toast(e.message, 3500); await rafraichir(true); return; }
+    bj.disabled = false; moi().jours && (moi().jours[j] = 0);
+  }
+  fermerPanneau(); occupe = true;
+  partie = {jour:j, id, niv, vrai, fini:false, stop:null};
+  $('#jeu-titre').textContent = info.ico + ' ' + info.nom; $('#mode-badge').textContent = vrai ? (estDore(j) ? '✨ Pour de vrai · points ×2' : 'Pour de vrai') : 'Entraînement';
+  $('#mode-badge').classList.toggle('vrai', vrai);
+  $('#hud-g').textContent = ''; $('#hud-d').textContent = '';
+  $('#jeu-fin').classList.add('cache'); const zone = $('#jeu-zone'); zone.innerHTML = '';
+  $('#jeu').classList.remove('cache'); Son.musique(false);
+  const dc = $('#jeu-decompte'); dc.classList.remove('cache');
+  for (const n of ['3','2','1','Partez !']){ dc.textContent = n; dc.classList.remove('pop'); void dc.offsetWidth; dc.classList.add('pop'); Son.ping(n.length > 1 ? 84 : 72, .2); await pause(n.length > 1 ? 600 : 750); if (!partie || partie.annule) return; }
+  dc.classList.add('cache');
+  partie.stop = JEUX[id](zone, {niveau:niv, son:Son, fx:FX, D, chansons:CHANSONS,
+    hud:(g,d) => { $('#hud-g').textContent = g; $('#hud-d').textContent = d; },
+    fin:(pts, detail) => finPartie(pts, detail)});
+}
+async function finPartie(points, detail){
+  if (!partie || partie.fini) return; partie.fini = true;
+  const p = partie, mult = estDore(p.jour) ? 2 : 1; let total = Math.round(points)*mult;
+  const f = $('#jeu-fin'); f.classList.remove('cache');
+  $('#fin-titre').textContent = points >= 80 ? 'Bravo ! 🎉' : points >= 50 ? 'Bien joué ! 👏' : points > 0 ? 'Pas mal ! 💪' : 'Dommage… 😅';
+  $('#fin-detail').textContent = detail || ''; $('#fin-podium').innerHTML = ''; $('#fin-note').textContent = p.vrai ? '' : "Entraînement : ce score ne compte pas.";
+  $('#fin-rejouer').textContent = p.vrai ? 'Rejouer pour le fun' : 'Recommencer l\'entraînement';
+  const fp = $('#fin-points'); let k = 0; const cible = total; const anim = setInterval(() => { k = Math.min(cible, k + Math.max(1, Math.round(cible/25))); fp.textContent = '+' + k + ' pts' + (mult > 1 ? ' (×2)' : ''); if (k >= cible) clearInterval(anim); }, 40);
+  if (points >= 50){ FX.confettis(innerWidth/2, innerHeight*.35, 120); Son.carillon(76); setTimeout(()=>Son.scintille(),250); } else Son.ping(72,.2);
+  if (p.vrai){
+    try { const r = await API.appel('score', {jeton:Session.jeton, jour:p.jour, points:Math.round(points)}); total = r.points; }
+    catch(e){ toast('Score non enregistré : ' + e.message, 4000); }
+    await rafraichir(true);
+    $('#fin-podium').innerHTML = '<h4>Classement du jour</h4>' + podiumJour(p.jour);
+  }
+}
+async function fermerJeu(){
+  if (partie){ partie.annule = true; if (partie.stop) partie.stop(); }
+  const etaitVrai = partie && partie.vrai; partie = null;
+  $('#jeu').classList.add('cache'); $('#jeu-zone').innerHTML = ''; occupe = false; Son.musique(true);
+  majEtats(); animerNouveaux();
+}
+async function quitterJeu(){
+  if (!partie) return fermerJeu();
+  if (partie.fini || !partie.vrai) return fermerJeu();
+  if (Date.now() - quitterT > 3000){ quitterT = Date.now(); toast('Touche encore ✕ pour abandonner : la partie comptera 0 point', 3000); return; }
+  const j = partie.jour; partie.fini = true; if (partie.stop) partie.stop();
+  try { await API.appel('score', {jeton:Session.jeton, jour:j, points:0}); } catch(e){}
+  await rafraichir(true); fermerJeu();
 }
 
-async function ouvrir(j){
-  occupe = true;
-  const dejaOuverte = ouvertes.has(j), m = $('#modale'), cad = $('#cadeau'), carte = $('#carte'), cons = $('#consigne');
-  const coul = couleurJour(j);
-  cad.style.setProperty('--c1', coul[1]); cad.style.setProperty('--c2', coul[2]);
-  cad.style.setProperty('--ruban', j%2 ? '#f4c95d' : '#ffffff');
-  m.classList.remove('cache','ouvert'); carte.classList.add('cache'); carte.classList.remove('part');
-  preparerCarte(j);
-  if (dejaOuverte){
-    cad.classList.add('cache'); cons.classList.add('cache'); m.classList.add('ouvert');
-    await pause(150); montrerCarte(j); return;
-  }
-  cad.className = 'cadeau tombe'; cons.classList.add('cache');
-  await pause(300); Son.grelots(4,.4);
-  await pause(650);
-  cad.className = 'cadeau attend'; cons.classList.remove('cache');
-  let fait = false;
-  const ouvrirPaquet = async () => {
-    if (fait) return; fait = true; clearInterval(sec); clearTimeout(auto);
-    cons.classList.add('cache'); cad.className = 'cadeau ouvre'; m.classList.add('ouvert');
-    Son.pop(); Son.carillon(72); setTimeout(()=>Son.scintille(),250);
-    const r = cad.getBoundingClientRect(), cx = r.left+r.width/2, cy = r.top+r.height*.45;
-    FX.confettis(cx, cy, 140); FX.etincelles(cx, cy, 50);
-    await pause(700); cad.classList.add('cache'); montrerCarte(j);
-  };
-  const sec = setInterval(()=>Son.grelots(5,.3), 1600);
-  const auto = setTimeout(ouvrirPaquet, 6000);
-  cad.onclick = ouvrirPaquet;
-}
-
-function photoProvisoire(j){
-  const h = (j*47) % 360, d = DECOR[j];
-  return `<div class="provisoire" style="--h:${h}"><div class="ico">${D[d[1]]}</div><p>Photo du jour ${j}<small>arrive bientôt…</small></p></div>`;
-}
-let saisieT;
-function preparerCarte(j){
-  const c = contenu(j);
-  $('#carte-jour').textContent = 'Jour ' + j;
-  $('#carte-date').textContent = dateTexte(j);
-  $('#message').innerHTML = ''; $('#signature').textContent = c.signature || CFG.signature || ''; $('#signature').classList.remove('vu');
-  const cadre = $('#cadre'); cadre.innerHTML = photoProvisoire(j);
-  if (c.photo){
-    const img = new Image();
-    img.onload = () => { cadre.innerHTML = ''; const f = img.cloneNode(); f.className='flou'; f.alt=''; img.className='net'; img.alt='Photo du jour '+j; cadre.appendChild(f); cadre.appendChild(img); };
-    img.src = c.photo;
-  }
-}
-function montrerCarte(j){
-  const carte = $('#carte'), c = contenu(j); carte.classList.remove('cache');
-  Son.ping(84,.2);
-  const txt = c.message || '', msg = $('#message');
-  let i = 0; const curseur = '<span class="curseur"></span>';
-  const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
-  clearInterval(saisieT);
-  const fin = () => { clearInterval(saisieT); msg.innerHTML = esc(txt); $('#signature').classList.add('vu'); carte.onclick = null; };
-  setTimeout(() => {
-    saisieT = setInterval(() => { i++; msg.innerHTML = esc(txt.slice(0,i)) + curseur; if (i%2===0 && txt[i-1] !== ' ') Son.tac(); if (i >= txt.length) fin(); }, 34);
-  }, 500);
-  carte.onclick = (e) => { if (e.target.closest('button')) return; fin(); };
-  const fermer = async () => {
-    clearInterval(saisieT); carte.classList.add('part'); await pause(420);
-    $('#modale').classList.add('cache'); carte.classList.add('cache');
-    const nouveau = !ouvertes.has(j);
-    if (nouveau){ ouvertes.add(j); sauver(); }
-    majEtats();
-    if (nouveau) recompense(j);
-    occupe = false;
-  };
-  $('#fermer').onclick = fermer; $('#retour').onclick = fermer;
-}
-
-async function recompense(j){
-  await pause(250);
-  if (j === 24){
-    const r = document.querySelector('#etoile-sapin').getBoundingClientRect(), x = r.left+r.width/2, y = r.top+r.height/2;
-    Son.carillon(79); setTimeout(()=>Son.scintille(),300); FX.etincelles(x,y,80); FX.confettis(x,y,90);
-    toast("L'étoile du sapin s'allume ! Joyeux Noël ✨", 4000); return;
-  }
-  const el = decoEls[j]; el.classList.remove('la'); void el.offsetWidth; el.classList.add('la','apparait');
-  setTimeout(()=>el.classList.remove('apparait'), 1100);
-  const r = el.getBoundingClientRect();
-  Son.pop(); setTimeout(()=>Son.carillon(84), 150);
-  FX.etincelles(r.left+r.width/2, r.top+r.height/2, 40);
-  toast('Nouveau dans la forêt : ' + DECOR[j][0] + ' !', 3200); if (j===6) Neige.majLucioles();
+/* =========================================================
+   CLASSEMENT GÉNÉRAL
+   ========================================================= */
+function ouvrirClassement(){
+  const cl = classement(), tf = cl.reduce((s,p) => s + p.total, 0);
+  $('#cl-liste').innerHTML = cl.length ? `<ol class="podium-jour grand">${cl.map((p,i) => `<li class="${p.id===ETAT.moi?'moi':''}"><span class="rang">${['🥇','🥈','🥉'][i] || (i+1)}</span><span class="nom">${esc(p.prenom)}<small>${p.nb} défi${p.nb>1?'s':''} joué${p.nb>1?'s':''}</small></span><b>${p.total}</b></li>`).join('')}</ol>` : '<p class="vide">Pas encore de scores.</p>';
+  $('#cl-note').textContent = `Toute la famille : ${tf} points · la forêt compte ${ouvertes.size} habitant${ouvertes.size>1?'s':''} sur 23.`;
+  $('#cl-deco').classList.toggle('cache', API.demo);
+  $('#classement').classList.remove('cache');
 }
 
 /* =========================================================
@@ -1094,55 +1368,86 @@ const FX = {
 };
 
 /* =========================================================
-   GRAND FINAL (25 décembre)
+   GRAND FINAL (25 décembre) : feu d'artifice + podium
    ========================================================= */
 let finaleT = [];
-function lancerFinale(){
-  const f = $('#finale'); f.classList.remove('cache','diapo-on'); stock.set('village-finale-' + ANNEE, true);
+async function lancerFinale(){
+  await rafraichir(true);
+  const f = $('#finale'); f.classList.remove('cache','podium-on'); stock.set('defi-finale-' + ANNEE, true);
   Son.lancerMusique(0);
-  const d = $('#diapo'); d.innerHTML = '';
-  for (let j=1;j<=24;j++){
-    const c = contenu(j), it = document.createElement('div'); it.className = 'diapo-item';
-    it.innerHTML = `<div class="kb">${photoProvisoire(j)}</div><div class="legende">Jour ${j}</div>`;
-    if (c.photo){ const img = new Image(); img.onload = () => { it.querySelector('.kb').innerHTML = ''; img.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:cover'; it.querySelector('.kb').appendChild(img); }; img.src = c.photo; }
-    d.appendChild(it);
-  }
-  const fin = Date.now() + 6500;
+  const cl = classement(), top = [cl[1], cl[0], cl[2]];
+  const regulier = cl.slice().sort((a,b) => b.nb - a.nb || b.total - a.total)[0];
+  let eclat = null; ETAT.joueurs.forEach(p => Object.entries(p.jours||{}).forEach(([j,v]) => { if (!eclat || Number(v) > eclat.v) eclat = {prenom:p.prenom, v:Number(v), j}; }));
+  $('#podium').innerHTML = `<div class="marches">${top.map((p,i) => p ? `<div class="marche m${[2,1,3][i]}"><div class="mp-nom">${esc(p.prenom)}</div><div class="mp-pts">${p.total} pts</div><div class="mp-bloc">${['🥈','🥇','🥉'][i]}</div></div>` : '<div class="marche vide"></div>').join('')}</div>
+    <div class="titres">${cl[0] ? `<div>🏆 <b>Champion·ne de l'Avent</b> : ${esc(cl[0].prenom)}</div>` : ''}
+    ${regulier ? `<div>📅 <b>Le plus régulier</b> : ${esc(regulier.prenom)} (${regulier.nb} défis)</div>` : ''}
+    ${eclat ? `<div>💥 <b>Le coup d'éclat</b> : ${esc(eclat.prenom)} (${eclat.v} pts au défi n°${eclat.j})</div>` : ''}</div>
+    <ol class="podium-jour">${cl.slice(3).map((p,i) => `<li><span class="rang">${i+4}</span><span class="nom">${esc(p.prenom)}</span><b>${p.total}</b></li>`).join('')}</ol>`;
+  const fin = Date.now() + 6000;
   const tir = () => { if (f.classList.contains('cache')) return; FX.fusee(); if (Math.random()<.5) setTimeout(()=>FX.fusee(),180); finaleT.push(setTimeout(tir, Date.now() < fin ? rnd(350,650) : rnd(2500,4000))); };
   tir();
-  let i = -1;
-  const suivant = () => { const items = d.children; if (i>=0) items[i].classList.remove('active'); i = (i+1) % items.length; items[i].classList.add('active'); Son.ping(84 + (i%5)*2,.12); };
-  finaleT.push(setTimeout(() => { f.classList.add('diapo-on'); suivant(); finaleT.push(setInterval(suivant, 4500)); }, 6000));
+  finaleT.push(setTimeout(() => { f.classList.add('podium-on'); Son.carillon(72); setTimeout(()=>Son.scintille(),300); }, 5500));
 }
-function fermerFinale(){ finaleT.forEach(t => { clearTimeout(t); clearInterval(t); }); finaleT = []; $('#finale').classList.add('cache'); }
+function fermerFinale(){ finaleT.forEach(t => clearTimeout(t)); finaleT = []; $('#finale').classList.add('cache'); }
 
 /* =========================================================
-   DÉMARRAGE
+   DÉMARRAGE + CONNEXION
    ========================================================= */
+function etapeConnexion(n){
+  $('#cx-1').classList.toggle('cache', n !== 1); $('#cx-2').classList.toggle('cache', n !== 2);
+  $('#entrer').classList.toggle('cache', n !== 3); $('#intro-bonjour').classList.toggle('cache', n !== 3);
+  if (n === 3) $('#intro-bonjour').textContent = 'Bonjour ' + (Session.prenom || '') + ' ! 👋';
+}
 function demarrer(){
-  $('#titre').textContent = CFG.titre || 'La Forêt enchantée';
-  $('#intro-titre').textContent = CFG.titre || 'La Forêt enchantée';
-  $('#intro-sous').textContent = CFG.sousTitre || '';
-  document.title = CFG.titre || document.title;
-  if (APERCU !== null){ const a = document.createElement('div'); a.id='apercu'; a.textContent = 'Aperçu : ' + (APERCU===0 ? 'avant le 1er déc.' : APERCU + ' déc.'); document.body.appendChild(a); }
+  $('#titre').textContent = CFG.titreCourt || CFG.titre; $('#intro-titre').textContent = CFG.titre; $('#intro-sous').textContent = CFG.sousTitre || ''; document.title = CFG.titre;
+  if (APERCU !== null || API.demo){ const a = document.createElement('div'); a.id='apercu'; a.textContent = (API.demo ? 'Démo' : 'Aperçu') + (APERCU !== null ? ' : ' + (APERCU===0 ? 'avant le 1er déc.' : APERCU + ' déc.') : ''); document.body.appendChild(a); }
   construireSapin(); construireVillage(); majBoutonSon();
   W = innerWidth; H = innerHeight; ciel(); Neige.init(); FX.init(); miseEnPage(); majEtats();
   addEventListener('resize', () => { miseEnPage(); });
-  setInterval(majEtats, 60000);
+  setInterval(() => { majEtats(); }, 60000);
+  setInterval(() => { if (!document.hidden && !occupe) rafraichir(true); }, 90000);
   etoileFilante();
   $('#btn-son').onclick = () => { Son.init(); if (!Son.timer) Son.lancerMusique(); Son.basculer(); };
-  $('#btn-finale').onclick = lancerFinale;
-  $('#fermer-finale').onclick = fermerFinale;
+  $('#btn-finale').onclick = lancerFinale; $('#fermer-finale').onclick = fermerFinale;
+  $('#btn-classement').onclick = ouvrirClassement; $('#cl-fermer').onclick = () => $('#classement').classList.add('cache');
+  $('#cl-deco').onclick = () => { if (confirmeDeco){ deconnecter(); } else { confirmeDeco = true; $('#cl-deco').textContent = 'Touche encore pour te déconnecter'; } };
+  $('#p-fermer').onclick = fermerPanneau; $('#panneau .voile').onclick = fermerPanneau; $('#classement .voile').onclick = () => $('#classement').classList.add('cache');
+  $('#p-entrainer').onclick = () => lancerPartie(jourPanneau, false);
+  $('#p-jouer').onclick = () => { const b = $('#p-jouer'); if (!b.classList.contains('confirme')){ b.classList.add('confirme'); b.textContent = 'Un seul essai ! Je suis prêt·e 🚀'; return; } lancerPartie(jourPanneau, true); };
+  $('#jeu-quitter').onclick = quitterJeu; $('#fin-ok').onclick = fermerJeu;
+  $('#fin-rejouer').onclick = () => { const j = partie ? partie.jour : jourPanneau; if (partie && partie.stop) partie.stop(); partie = null; lancerPartie(j, false); };
+  // connexion
+  if (Session.jeton) etapeConnexion(3); else etapeConnexion(1);
+  if (API.demo) $('#cx-email').placeholder = 'Ton email (démo : n\'importe lequel)';
+  $('#cx-envoyer').onclick = async () => {
+    const email = $('#cx-email').value.trim(); if (!/^\S+@\S+\.\S+$/.test(email)) return toast('Tape une adresse email valide');
+    const b = $('#cx-envoyer'); b.disabled = true; b.textContent = 'Envoi…';
+    try { await API.appel('code', {email}); Session.email = email; $('#cx-a').textContent = email; etapeConnexion(2); setTimeout(()=>$('#cx-code').focus(), 100);
+      if (API.demo) toast('Démo : le code est 000000', 5000); }
+    catch(e){ toast(e.message, 4000); }
+    b.disabled = false; b.textContent = 'Recevoir mon code';
+  };
+  $('#cx-email').onkeydown = e => { if (e.key === 'Enter') $('#cx-envoyer').click(); };
+  $('#cx-code').onkeydown = e => { if (e.key === 'Enter') $('#cx-valider').click(); };
+  $('#cx-retour').onclick = () => etapeConnexion(1);
+  $('#cx-valider').onclick = async () => {
+    const b = $('#cx-valider'); b.disabled = true;
+    try { const r = await API.appel('connexion', {email:Session.email, code:$('#cx-code').value}); Session.jeton = r.jeton; Session.prenom = r.prenom; stock.set(CLE_SESSION, Session); etapeConnexion(3); Son.init(); Son.carillon(79); rafraichir(true); }
+    catch(e){ toast(e.message, 4000); }
+    b.disabled = false;
+  };
+  if (Session.jeton) rafraichir(true);
   $('#entrer').onclick = () => {
     Son.init(); Son.lancerMusique(0); Son.carillon(72);
     $('#intro').classList.add('part'); setTimeout(()=>$('#intro').remove(), 1000);
     FX.etincelles(W/2, H/2, 40);
     setTimeout(lancerTraineau, 4000); setTimeout(chatALaFenetre, 9000);
-    // apparition douce des décors déjà gagnés
     let k = 0; for (let j=1;j<=23;j++) if (ouvertes.has(j)){ const el = decoEls[j]; el.classList.remove('la'); setTimeout(()=>{ el.classList.add('la','apparait'); setTimeout(()=>el.classList.remove('apparait'),1100); }, 600 + (k++)*120); }
-    if (estNoel() && !stock.get('village-finale-' + ANNEE, false)) setTimeout(lancerFinale, 1800);
+    if (estNoel() && !stock.get('defi-finale-' + ANNEE, false)) setTimeout(lancerFinale, 1800);
   };
 }
+let confirmeDeco = false;
+window.Defi = {Son, FX, D, CHANSONS};
 demarrer();
 })();
 </script>
