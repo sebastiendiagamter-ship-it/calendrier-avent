@@ -2101,8 +2101,9 @@ const estInstallee = () => window.navigator.standalone === true || matchMedia('(
 const estIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 function guideInstall(force){
   if (estInstallee()) { if (force) toast("L'appli est déjà installée sur cet appareil 👍"); return; }
-  if (!force && (stock.get('defi-install-vu', 0) || innerWidth > 900)) return;
-  stock.set('defi-install-vu', 1);
+  const mobile = estIOS() || /Android/i.test(navigator.userAgent) || innerWidth <= 900, jourCle = cle(aujourdhui());
+  if (!force && (stock.get('defi-install-jour', 0) === jourCle || !mobile)) return;
+  stock.set('defi-install-jour', jourCle);
   const g = document.createElement('div'); g.id = 'install';
   const ios = estIOS();
   g.innerHTML = `<div class="voile"></div><div class="carte install-carte"><button class="fermer" aria-label="Fermer">✕</button>
@@ -2114,6 +2115,7 @@ function guideInstall(force){
       <li><span class="ie">3</span><span>Touche <b>Ajouter</b> en haut à droite. C'est fini ! 🎄</span></li></ol>`
     : invitationInstall ? `<button class="retour" id="install-go">📲 Installer l'appli</button>`
     : `<ol class="install-etapes"><li><span class="ie">1</span><span>Ouvre le menu <b>⋮</b> du navigateur.</span></li><li><span class="ie">2</span><span>Choisis <b>« Ajouter à l'écran d'accueil »</b> ou <b>« Installer l'application »</b>.</span></li></ol>`}
+    <p class="install-sous">Ensuite, ouvre l'appli depuis sa nouvelle icône : je te proposerai d'activer les notifications 🔔</p>
     <button class="secondaire" id="install-plus-tard">Plus tard</button></div>`;
   document.body.appendChild(g);
   const fermer = () => g.remove();
@@ -2257,7 +2259,7 @@ const Pastille = {
     try { (n > 0 ? navigator.setAppBadge(n) : navigator.clearAppBadge()).catch(() => {}); } catch(e){}
   },
   async activer(){
-    if (!this.ok()) { toast("Ton téléphone ne gère pas la pastille sur l'icône 😕"); return; }
+    if (!('Notification' in window)) { toast("Cet appareil ne gère pas les notifications 😕"); return; }
     if (estIOS() && !estInstallee()) { toast("Ajoute d'abord l'appli sur l'écran d'accueil, puis ouvre-la depuis l'icône 📲", 4500); guideInstall(true); return; }
     let p = 'granted';
     try {
@@ -2269,12 +2271,13 @@ const Pastille = {
     $('#cl-pastille') && $('#cl-pastille').classList.toggle('cache', this.autorisee());
   },
   proposer(){
-    if (!this.ok() || this.autorisee() || !estInstallee() || stock.get('defi-pastille-vu', 0)) return;
-    stock.set('defi-pastille-vu', 1);
+    if (!('Notification' in window) || Notification.permission !== 'default' || (estIOS() && !estInstallee())) return;
+    const jourCle = cle(aujourdhui()); if (stock.get('defi-notif-jour', 0) === jourCle) return;
+    stock.set('defi-notif-jour', jourCle);
     const g = document.createElement('div'); g.id = 'install';
     g.innerHTML = `<div class="voile"></div><div class="carte install-carte"><button class="fermer" aria-label="Fermer">✕</button>
       <div class="install-ico" style="position:relative;display:inline-block"><img src="${$('link[rel=apple-touch-icon]').href}" alt=""><span class="pastille-demo">3</span></div>
-      <h3>Notifications et pastille ?</h3><p class="install-sous">Une petite notification le matin quand le défi du jour s'ouvre, un rappel le soir si tu n'as pas joué, et le nombre de défis à jouer sur l'icône.</p>
+      <h3>Active les notifications 🔔</h3><p class="install-sous">Une notification le matin quand le défi du jour s'ouvre, un rappel le soir si tu n'as pas joué, une alerte quand quelqu'un t'écrit ou parle de toi dans la discussion, et le nombre de défis à jouer sur l'icône.</p>
       <button class="retour" id="pastille-oui">🔔 Oui, activer</button><button class="secondaire" id="pastille-non">Plus tard</button></div>`;
     document.body.appendChild(g);
     const fermer = () => g.remove();
@@ -2358,7 +2361,7 @@ function demarrer(){
     let k = 0; for (let j=1;j<=23;j++) if (ouvertes.has(j)){ const el = decoEls[j]; el.classList.remove('la'); setTimeout(()=>{ el.classList.add('la','apparait'); setTimeout(()=>el.classList.remove('apparait'),1100); }, 600 + (k++)*120); }
     setTimeout(() => pereNoel(/[?&#]perenoel/.test(location.href)), 2500);
     setTimeout(() => Projecteur.essayer(/[?&#]projecteur/.test(location.href)), 2900);
-    setTimeout(function aide(){ if (document.querySelector('#projecteur')) return setTimeout(aide, 1500); if (document.querySelector('#pere-noel') || document.querySelector('#finale:not(.cache)')) return; if (estInstallee()) Pastille.proposer(); else guideInstall(false); }, 7000);
+    setTimeout(function aide(){ if (document.querySelector('#projecteur')) return setTimeout(aide, 1500); if (document.querySelector('#pere-noel') || document.querySelector('#finale:not(.cache)')) return; const mobile = estIOS() || /Android/i.test(navigator.userAgent) || innerWidth <= 900; if (estInstallee() || !mobile) Pastille.proposer(); else guideInstall(false); }, 7000);
     if (estNoel() && !stock.get('defi-finale-' + ANNEE, false)) setTimeout(lancerFinale, 1800);
     else setTimeout(function verifAnimal(){ if (!etatCharge) return setTimeout(verifAnimal, 800); if (!moi().animal) ouvrirAnimaux(); }, 1500);
   };
