@@ -1,0 +1,8 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>La Forêt enchantée</title>
+<script>
+  // Redirige les liens mal tapés (ex. /calendrier-avent/apercu=24) vers la bonne adresse
+  var base = '/calendrier-avent/';
+  var m = decodeURIComponent(location.pathname + location.search + location.hash).match(/aper(?:c|ç)u\D*(\d{1,2})/i);
+  location.replace(base + (m ? '?apercu=' + m[1] : ''));
+</script></head><body></body></html>
