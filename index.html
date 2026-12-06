@@ -135,7 +135,7 @@ button{font-family:inherit;cursor:pointer}
 #barre{position:fixed;z-index:10;top:0;left:0;right:0;display:flex;align-items:center;gap:8px;
   padding:calc(var(--haut) + 10px) 12px 10px;
   background:linear-gradient(to bottom,rgba(5,11,36,.75),rgba(5,11,36,0))}
-#barre .titre{flex:1;min-width:0;font-family:'Mountains of Christmas',cursive;font-size:clamp(20px,5.4vw,30px);line-height:1.05;
+#barre .titre{flex:1;min-width:0;font-family:'Mountains of Christmas',cursive;font-size:clamp(18px,4.7vw,30px);line-height:1.05;
   color:var(--or2);text-shadow:0 0 14px rgba(244,201,93,.55),0 2px 0 rgba(0,0,0,.35);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #compteur{flex:none;background:rgba(214,40,57,.92);color:#fff;font-weight:800;font-size:13px;padding:6px 11px;border-radius:999px;
   box-shadow:0 0 0 2px rgba(255,255,255,.25),0 4px 14px rgba(214,40,57,.45);white-space:nowrap}
@@ -467,7 +467,8 @@ button{font-family:inherit;cursor:pointer}
 
 /* ---------- Fil de discussion toujours visible ---------- */
 :root{--chat-b:0px;--chat-d:0px}
-body.avec-fil{--chat-b:calc(152px + var(--bas))}
+body.avec-fil{--chat-b:calc(128px + var(--bas))}
+@media (max-width:899px){ body.avec-fil #aide{display:none} .fil-msg{font-size:13.5px;padding:2px 6px} .fil-sys{font-size:12.5px;padding:2px 8px} #fil-texte{padding:8px 13px} #fil-envoyer{width:38px;height:38px} #fil{padding-top:5px} .fil-tete{font-size:13.5px;color:#fff} .fil-tete b{color:var(--or2)} }
 @media (min-width:900px){ body.avec-fil{--chat-b:0px;--chat-d:340px} }
 #scene{bottom:var(--chat-b);right:var(--chat-d)}
 #aide{left:calc((100% - var(--chat-d))/2)}
@@ -526,7 +527,7 @@ body.avec-fil{--chat-b:calc(152px + var(--bas))}
 </header>
 <div id="aide"></div>
 <div id="fil" class="cache">
-  <div class="fil-tete"><span>🎄 La discussion de la famille</span><button id="fil-agrandir" aria-label="Ouvrir la discussion">Tout voir ⤢</button></div>
+  <div class="fil-tete"><span id="fil-titre">🎄 La discussion de la famille</span><button id="fil-agrandir" aria-label="Ouvrir la discussion">Tout voir ⤢</button></div>
   <div id="fil-liste"></div>
   <div class="fil-saisie"><input id="fil-texte" maxlength="600" placeholder="Un petit mot pour tout le monde…" enterkeyhint="send"><button id="fil-envoyer" aria-label="Envoyer">➤</button></div>
 </div>
@@ -1105,15 +1106,17 @@ function construireVillage(){
 }
 function miseEnPage(){
   const sc = $('#scene'); W = sc.clientWidth || innerWidth; H = sc.clientHeight || innerHeight;
-  const haut = ($('#barre').offsetHeight || 60) + 38;
-  const basSapin = H * 0.80;
+  const portrait = document.body.classList.contains('avec-fil') && innerWidth < 900;
+  const haut = ($('#barre').offsetHeight || 60) + (portrait ? 4 : 38);
+  const basSapin = H * (portrait ? 0.865 : 0.80);
   let th = basSapin - haut, tw = th * 600/800;
-  if (tw > W*0.97){ tw = W*0.97; th = tw*800/600; }
+  if (tw > W*(portrait ? 1.06 : 0.97)){ tw = W*(portrait ? 1.06 : 0.97); th = tw*800/600; }
   const sw = $('#sapin-wrap'); sw.style.width = tw+'px'; sw.style.height = th+'px'; sw.style.left = (W-tw)/2+'px'; sw.style.top = (basSapin-th)+'px';
   const col = $('#colline'); col.style.top = (H*0.56)+'px'; col.style.height = (H*0.44)+'px';
-  const sol = $('#sol'); sol.style.top = (H*0.78)+'px'; sol.style.height = (H*0.22+2)+'px';
+  const sol = $('#sol'); sol.style.top = (H*(portrait ? .845 : .78))+'px'; sol.style.height = (H*(portrait ? .155 : .22)+2)+'px';
   unite = Math.max(34, Math.min(W/9.5, H/7.5, 115));
-  const yb = H*0.885, yf = H*0.975;
+  if (portrait) unite = Math.max(30, Math.min(W/10.5, 44));
+  const yb = H*(portrait ? .935 : .885), yf = H*(portrait ? .995 : .975);
   // bâtiments
   ORDRE_BAT.forEach((j,i) => {
     const d = j==='C' ? [0,0,0,1.05,1.15] : DECOR[j], w = unite*d[3], h = unite*d[4], x = W*(i+.5)/ORDRE_BAT.length;
@@ -1136,7 +1139,7 @@ function dessinerForet(){
     p += `<path d="M${x.toFixed(1)} ${a.toFixed(1)}L${(x+hw*.4).toFixed(1)} ${(a+h*.17).toFixed(1)}Q${x.toFixed(1)} ${(a+h*.12).toFixed(1)} ${(x-hw*.4).toFixed(1)} ${(a+h*.17).toFixed(1)}Z" fill="#e8f0ff" opacity="${n}"/>`; } return p; };
   let s = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">`;
   const n1 = Math.ceil(W/20)+1; for (let i=0;i<n1;i++) s += pin(i*20 + al(i)*12, H*(.665 + al(i+50)*.02), H*(.06 + al(i+100)*.05), '#22397a', .45);
-  const n2 = Math.ceil(W/38)+1; for (let i=0;i<n2;i++) s += pin(i*38 + al(i+200)*22, H*(.80 + al(i+300)*.015), H*(.11 + al(i+400)*.08), '#14295c', .85);
+  const n2 = Math.ceil(W/38)+1; for (let i=0;i<n2;i++) s += pin(i*38 + al(i+200)*22, H*((document.body.classList.contains('avec-fil') && innerWidth < 900 ? .865 : .80) + al(i+300)*.015), H*(.11 + al(i+400)*.08), '#14295c', .85);
   $('#foret').innerHTML = s + '</svg>';
 }
 function place(el,x,y,w,h,z){ el.style.left=x+'px'; el.style.top=y+'px'; el.style.width=w+'px'; el.style.height=h+'px'; el.style.zIndex=z; }
@@ -1231,6 +1234,7 @@ function majEtats(){
     const cl = classement(), rang = cl.findIndex(p => p.id === ETAT.moi) + 1, mt = totalDe(moi());
     let enAttente = 0; for (let j=1;j<=24;j++) if (estDispo(j) && mj[j] === undefined) enAttente++;
     a.innerHTML = `${esc(Session.prenom || 'Toi')} : <b>${mt} pts</b> · ${rang}${rang===1?'er':'e'} sur ${cl.length}` + (enAttente ? ` · ${enAttente} défi${enAttente>1?'s':''} à jouer ✨` : '');
+    const ft = $('#fil-titre'); if (ft) ft.innerHTML = innerWidth < 900 ? `${moi().animal || '⭐'} <b>${mt} pts</b> · ${rang}${rang===1?'er':'e'}/${cl.length}` + (enAttente ? ` · ${enAttente} défi${enAttente>1?'s':''} à jouer ✨` : ' · à demain ! 🎁') : '🎄 La discussion de la famille';
   } else a.textContent = 'Chargement des scores…';
   premierAffichage = false;
 }
