@@ -668,6 +668,8 @@ body.mode-photo #bandeau{display:block}
 #bandeau .tr{display:inline-flex;animation:fxDefile var(--d,40s) linear infinite}
 #bandeau .tr{flex:none}#bandeau .tr span{flex:none;padding:0 18px}
 @media (prefers-reduced-motion:reduce){#splash{display:none}body.fx-entree *{animation:none!important}#bandeau .tr{animation:none}}
+
+.pastille-demo{position:absolute;top:-6px;right:-8px;min-width:22px;height:22px;border-radius:11px;background:#ff3b30;color:#fff;font-weight:800;font-size:13px;line-height:22px;text-align:center;box-shadow:0 0 0 2px #fff}
 </style>
 </head>
 <body>
@@ -755,6 +757,7 @@ body.mode-photo #bandeau{display:block}
     <details class="cl-legende" id="cl-legende"></details>
     <button class="secondaire" id="cl-animal">Changer mon animal</button>
     <button class="secondaire" id="cl-install">📲 Mettre l'appli sur l'écran d'accueil</button>
+    <button class="secondaire" id="cl-pastille">🔴 Activer la pastille sur l'icône</button>
     <button class="lien" id="cl-deco">Se déconnecter</button>
   </div>
 </div>
@@ -1403,6 +1406,7 @@ function majEtats(){
   $('#etoile-sapin').classList.toggle('allumee', nbDeco >= 23 || estNoel());
   if (typeof Photo !== 'undefined') Photo.etincelles(nbDeco);
   try { majBandeau(); } catch(e){}
+  try { Pastille.maj(); } catch(e){}
   Neige.majLucioles();
   // compteur
   const d = aujourdhui(), c = $('#compteur');
@@ -1573,6 +1577,7 @@ function ouvrirClassement(){
   $('#cl-deco').classList.toggle('cache', API.demo);
   $('#cl-legende').innerHTML = '<summary>🏅 Les trophées</summary>' + TROPHEES.map(([e, n, d]) => `<div><b>${e} ${n}</b> : ${d}</div>`).join('');
   $('#cl-install').classList.toggle('cache', estInstallee());
+  $('#cl-pastille').classList.toggle('cache', !Pastille.ok() || Pastille.autorisee());
   $('#classement').classList.remove('cache');
   fxOuvre($('#classement .carte')); document.querySelectorAll('#cl-liste .cpt').forEach((el, i) => fxCompter(el, 250 + i*70));
 }
@@ -1718,7 +1723,7 @@ const Chat = {
     try { const r = await API.appel('messages', {jeton:Session.jeton}); this.msgs = r.messages || []; } catch(e){ return; }
     this.afficherFil(); this.badge(); if (this.ouvert) this.afficher();
   },
-  badge(){ const n = Object.values(this.nonLus()).reduce((s,v) => s+v, 0), b = $('#chat-badge'); b.textContent = n > 9 ? '9+' : n; b.classList.toggle('cache', !n); },
+  badge(){ const n = Object.values(this.nonLus()).reduce((s,v) => s+v, 0), b = $('#chat-badge'); b.textContent = n > 9 ? '9+' : n; b.classList.toggle('cache', !n); try { Pastille.maj(); } catch(e){} },
   marquerLu(){ const lu = this.lus(); this.msgs.forEach(m => { const k = this.cle(m); if (k === this.conv && m.id > (lu[k] || 0)) lu[k] = m.id; }); stock.set(this.cleLu, lu); this.badge(); },
   ouvrir(conv){
     this.ouvert = true; this.conv = conv || this.conv || 'tous'; $('#chat').classList.remove('cache');
@@ -2177,6 +2182,49 @@ function majBandeau(){
   b.innerHTML = `<div class="tr" style="--d:${Math.max(25, t.length*0.28).toFixed(0)}s">${span}${span}</div>`;
 }
 
+/* =========================================================
+   PASTILLE SUR L'ICÔNE (nombre de défis à jouer + messages non lus)
+   ========================================================= */
+const Pastille = {
+  ok: () => 'setAppBadge' in navigator,
+  autorisee: () => !('Notification' in window) || Notification.permission === 'granted',
+  nombre(){
+    if (!Session.jeton || !etatCharge) return 0;
+    const jc = Math.min(jourCourant(), 24), mj = moi().jours || {}; let n = 0;
+    for (let j = 1; j <= jc; j++) if (estDispo(j) && mj[j] === undefined) n++;
+    try { n += Object.values(Chat.nonLus()).reduce((s, v) => s + v, 0); } catch(e){}
+    return n;
+  },
+  maj(){
+    if (!this.ok() || !this.autorisee()) return;
+    const n = this.nombre();
+    try { (n > 0 ? navigator.setAppBadge(n) : navigator.clearAppBadge()).catch(() => {}); } catch(e){}
+  },
+  async activer(){
+    if (!this.ok()) { toast("Ton téléphone ne gère pas la pastille sur l'icône 😕"); return; }
+    if (estIOS() && !estInstallee()) { toast("Ajoute d'abord l'appli sur l'écran d'accueil, puis ouvre-la depuis l'icône 📲", 4500); guideInstall(true); return; }
+    let p = 'granted'; try { if ('Notification' in window) p = await Notification.requestPermission(); } catch(e){}
+    if (p === 'granted'){ this.maj(); toast('🔴 Pastille activée : tu verras le nombre de défis à jouer sur l\'icône !', 4000); }
+    else toast("Pastille refusée. Tu peux la réactiver dans Réglages › Notifications › Défi de l'Avent.", 5000);
+    $('#cl-pastille') && $('#cl-pastille').classList.toggle('cache', this.autorisee());
+  },
+  proposer(){
+    if (!this.ok() || this.autorisee() || !estInstallee() || stock.get('defi-pastille-vu', 0)) return;
+    stock.set('defi-pastille-vu', 1);
+    const g = document.createElement('div'); g.id = 'install';
+    g.innerHTML = `<div class="voile"></div><div class="carte install-carte"><button class="fermer" aria-label="Fermer">✕</button>
+      <div class="install-ico" style="position:relative;display:inline-block"><img src="${$('link[rel=apple-touch-icon]').href}" alt=""><span class="pastille-demo">3</span></div>
+      <h3>Une pastille sur l'icône ?</h3><p class="install-sous">Comme pour tes messages : le nombre de défis à jouer et de messages non lus s'affiche sur l'icône du Défi de l'Avent.</p>
+      <button class="retour" id="pastille-oui">🔴 Oui, activer la pastille</button><button class="secondaire" id="pastille-non">Plus tard</button></div>`;
+    document.body.appendChild(g);
+    const fermer = () => g.remove();
+    g.querySelector('.fermer').onclick = fermer; g.querySelector('.voile').onclick = fermer; $('#pastille-non').onclick = fermer;
+    $('#pastille-oui').onclick = () => { fermer(); this.activer(); };
+  }
+};
+if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+document.addEventListener('visibilitychange', () => { if (document.hidden) Pastille.maj(); });
+
 function demarrer(){
   $('#titre').textContent = CFG.titreCourt || CFG.titre; $('#intro-titre').textContent = CFG.titre; $('#intro-sous').textContent = CFG.sousTitre || ''; document.title = CFG.titre;
   if (APERCU !== null || API.demo){ const a = document.createElement('div'); a.id='apercu'; a.textContent = (API.demo ? 'Démo' : 'Aperçu') + (APERCU !== null ? ' : ' + (APERCU===0 ? 'avant le 1er déc.' : APERCU + ' déc.') : ''); document.body.appendChild(a); }
@@ -2200,6 +2248,7 @@ function demarrer(){
   em.querySelectorAll('button').forEach(b => b.onclick = () => { ta.value += b.textContent; ta.focus(); });
   $('#cl-animal').onclick = () => { $('#classement').classList.add('cache'); ouvrirAnimaux(); };
   $('#cl-install').onclick = () => { $('#classement').classList.add('cache'); guideInstall(true); };
+  $('#cl-pastille').onclick = () => { $('#classement').classList.add('cache'); Pastille.activer(); };
   setInterval(() => { if (!document.hidden && !Chat.ouvert && Session.jeton) Chat.charger(); }, 15000);
   $('#fil-agrandir').onclick = () => { Son.init(); Chat.ouvrir('tous'); };
   $('#fil-liste').onclick = e => { if (window.getSelection && String(getSelection())) return; Son.init(); Chat.ouvrir('tous'); };
@@ -2240,7 +2289,7 @@ function demarrer(){
     setTimeout(lancerTraineau, 4000); setTimeout(chatALaFenetre, 9000);
     let k = 0; for (let j=1;j<=23;j++) if (ouvertes.has(j)){ const el = decoEls[j]; el.classList.remove('la'); setTimeout(()=>{ el.classList.add('la','apparait'); setTimeout(()=>el.classList.remove('apparait'),1100); }, 600 + (k++)*120); }
     setTimeout(() => pereNoel(/[?&#]perenoel/.test(location.href)), 2500);
-    setTimeout(() => { if (!document.querySelector('#pere-noel') && !document.querySelector('#finale:not(.cache)')) guideInstall(false); }, 7000);
+    setTimeout(() => { if (document.querySelector('#pere-noel') || document.querySelector('#finale:not(.cache)')) return; if (estInstallee()) Pastille.proposer(); else guideInstall(false); }, 7000);
     if (estNoel() && !stock.get('defi-finale-' + ANNEE, false)) setTimeout(lancerFinale, 1800);
     else setTimeout(function verifAnimal(){ if (!etatCharge) return setTimeout(verifAnimal, 800); if (!moi().animal) ouvrirAnimaux(); }, 1500);
   };
