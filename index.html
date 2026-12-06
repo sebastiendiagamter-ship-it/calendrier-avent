@@ -15,8 +15,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@600;800&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
-<script src="config.js"></script>
-<script src="jeux.js"></script>
+<script src="config.js?v=2"></script>
+<script src="jeux.js?v=famille1"></script>
 <style>
 :root{
   --nuit1:#050b24; --nuit2:#0d1d4f; --nuit3:#1b3a7a;
@@ -547,6 +547,31 @@ body.mode-photo .chat-av{background:rgba(244,201,93,.22)}
 #intro{background:radial-gradient(ellipse at 50% 85%,rgba(255,140,40,.35),rgba(0,0,0,0) 55%),radial-gradient(circle at 50% 45%,rgba(90,13,23,.88),rgba(30,4,8,.97))}
 body.mode-photo #intro{background:linear-gradient(to bottom,rgba(30,4,8,.15) 0%,rgba(30,4,8,.55) 40%,rgba(30,4,8,.62) 60%,rgba(30,4,8,.2) 100%)}
 body.mode-photo #intro h1,body.mode-photo #intro p{text-shadow:0 2px 12px rgba(0,0,0,.85)}
+
+/* ===== Jeux de famille ===== */
+.fam-attente{font-weight:800;font-size:17px;opacity:.85;text-align:center;padding:20px}
+.mem-carte.photo .face{background-size:cover;background-position:center 30%;background-color:#fffdf6}
+.lc{width:min(94vw,520px);height:100%;padding:4px 6px 8px;display:flex;flex-direction:column;gap:10px;justify-content:center}
+.lc-q{margin:0;text-align:center;font-size:clamp(19px,5.2vw,24px)}
+.lc-photo{flex:1;min-height:0;max-height:52vh;border-radius:16px;overflow:hidden;background:#2b2140;box-shadow:0 0 0 4px #fff,0 0 0 7px var(--or),0 10px 24px rgba(0,0,0,.35)}
+.lc-photo img{width:100%;height:100%;object-fit:cover;object-position:center 30%;display:block;will-change:transform,filter}
+.lc-btns{display:flex;gap:10px}
+.lc-btn{flex:1;border:none;border-radius:16px;padding:16px 8px;font-size:20px;font-weight:800;color:#fff;transition:all .2s}
+.lc-btn[data-q="L"]{background:linear-gradient(135deg,#8e5a3c,#5e3522)}
+.lc-btn[data-q="C"]{background:linear-gradient(135deg,#e0a93a,#b97a12)}
+.lc-btn.bon{background:#2fbf71!important;transform:scale(1.04)}
+.lc-btn.faux{background:#e2452f!important;animation:non-h .4s}
+.lc-ages{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+.lc-age{border:none;border-radius:12px;padding:11px 0;font-size:19px;font-weight:800;background:rgba(255,255,255,.95);color:#1b2a55}
+.lc-age.bon{background:#2fbf71;color:#fff;transform:scale(1.06)}
+.lc-age.presque{background:#f4c95d;color:#5a3a00}
+.lc-age.faux{background:#e2452f;color:#fff}
+.diff{display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center;width:100%;height:100%}
+.diff.cote{flex-direction:row}
+.diff-vue{position:relative;border-radius:10px;overflow:hidden;box-shadow:0 0 0 3px #fff,0 0 0 5px var(--or);touch-action:manipulation}
+.diff-vue img{width:100%;height:100%;display:block;pointer-events:none;-webkit-user-drag:none}
+.diff-rond{position:absolute;border:3px solid #7dff8a;border-radius:50%;box-shadow:0 0 0 2px rgba(0,0,0,.4),0 0 14px #7dff8a;animation:tape .4s;pointer-events:none}
+.diff-rate{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;border:3px solid #ff4d5e;animation:fondu .7s reverse both;pointer-events:none}
 </style>
 </head>
 <body>
@@ -1202,9 +1227,10 @@ function place(el,x,y,w,h,z){ el.style.left=x+'px'; el.style.top=y+'px'; el.styl
 /* =========================================================
    PROGRAMME DES DÉFIS
    ========================================================= */
-const PROGRAMME = {1:['flocons',1],2:['memory',1],3:['quiz',1],4:['lutins',1],5:['cadeaux',1],6:['simon',1],7:['taquin',1],8:['traineau',1],
-  9:['mots',1],10:['intrus',1],11:['rythme',1],12:['labyrinthe',1],13:['flocons',2],14:['memory',2],15:['quiz',2],16:['lutins',2],17:['cadeaux',2],
-  18:['simon',2],19:['taquin',2],20:['traineau',2],21:['mots',2],22:['intrus',2],23:['rythme',2],24:['labyrinthe',2]};
+const PROGRAMME = {1:['flocons',1],2:['memory',1],3:['quiz',1],4:['lutins',1],5:['cadeaux',1],6:['simon',1],7:['puzzlefamille',1],8:['traineaufilles',1],
+  9:['mots',1],10:['intrus',1],11:['rythme',1],12:['labyrinthe',1],13:['lolaoucharlotte',1],14:['memoryfamille',2],15:['quiz',2],16:['lutins',2],17:['differences',1],
+  18:['simon',2],19:['puzzlefamille',2],20:['traineaufilles',2],21:['quizfilles',1],22:['quelage',1],23:['rythme',2],24:['labyrinthe',2]};
+const JEUX_FAMILLE = ['puzzlefamille','traineaufilles','lolaoucharlotte','memoryfamille','differences','quizfilles','quelage'];
 const estDore = j => new Date(ANNEE, 11, j).getDay() === 0 || j === 24;
 const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 
@@ -1352,10 +1378,36 @@ function fermerPanneau(){ $('#panneau').classList.add('cache'); }
 /* =========================================================
    PARTIE
    ========================================================= */
+
+/* Les photos de Lola et Charlotte pour leurs jeux (envoyées seulement aux joueurs connectés) */
+const Famille = {
+  data: null, promesse: null,
+  charger(){
+    if (this.data) return Promise.resolve(this.data);
+    if (!this.promesse) this.promesse = (async () => {
+      if (!Session.jeton || API.demo) return null;
+      const cle = 'defi-souvenirs-' + ANNEE + '-v1'; let s = null;
+      try { s = localStorage.getItem(cle); } catch(e){}
+      if (!s){ try { const r = await API.appel('decor', {jeton:Session.jeton, nom:'souvenirs'}); s = r.data; if (s) try { localStorage.setItem(cle, s); } catch(e){} } catch(e){} }
+      const d = {photos: []};
+      try { if (s) d.photos = JSON.parse(s).photos || []; } catch(e){}
+      try { const r = await API.appel('decor', {jeton:Session.jeton, nom:'familleplus'}); if (r.data) Object.assign(d, JSON.parse(r.data)); } catch(e){}
+      d.paysage = Photo.img.paysage || null;
+      if (!d.paysage){ try { d.paysage = localStorage.getItem(Photo.cle('paysage')); } catch(e){} }
+      this.data = d; return d;
+    })().finally(() => { this.promesse = null; });
+    return this.promesse;
+  }
+};
 let partie = null, quitterT = 0;
 async function lancerPartie(j, vrai){
   if (vrai && APERCU !== null && !API.demo){ toast("En mode aperçu, on peut seulement s'entraîner"); return; }
   const [id, niv] = PROGRAMME[j], info = JEUX.infos[id];
+  let famille = null;
+  if (JEUX_FAMILLE.includes(id)){
+    const bj = $('#p-jouer'), be = $('#p-entrainer'), b = vrai ? bj : be, t = b.textContent; b.disabled = true; b.textContent = '📸 Chargement des photos…';
+    famille = await Famille.charger(); b.disabled = false; b.textContent = t;
+  }
   if (vrai){
     const bj = $('#p-jouer'); bj.disabled = true; bj.textContent = 'Un instant…';
     try { await API.appel('debut', {jeton:Session.jeton, jour:j}); }
@@ -1372,7 +1424,7 @@ async function lancerPartie(j, vrai){
   const dc = $('#jeu-decompte'); dc.classList.remove('cache');
   for (const n of ['3','2','1','Partez !']){ dc.textContent = n; dc.classList.remove('pop'); void dc.offsetWidth; dc.classList.add('pop'); Son.ping(n.length > 1 ? 84 : 72, .2); await pause(n.length > 1 ? 600 : 750); if (!partie || partie.annule) return; }
   dc.classList.add('cache');
-  partie.stop = JEUX[id](zone, {niveau:niv, son:Son, fx:FX, D, chansons:CHANSONS,
+  partie.stop = JEUX[id](zone, {niveau:niv, son:Son, fx:FX, D, chansons:CHANSONS, famille,
     hud:(g,d) => { $('#hud-g').textContent = g; $('#hud-d').textContent = d; },
     fin:(pts, detail) => finPartie(pts, detail)});
 }

@@ -87,7 +87,7 @@ J.flocons = (zone, o) => {
 J.memory = (zone, o) => {
   const icones = ['🎄','🎁','⛄','🦌','🔔','🕯️','🍪','🧦','⭐','🦉','🎅','❄️'];
   const n = o.niveau > 1 ? 10 : 8, cols = 4, rangs = (n*2)/cols;
-  const cartes = melange(melange(icones).slice(0, n).flatMap(i => [i, i]));
+  const cartes = o.photos ? melange(o.photos.slice(0, n).flatMap((p, k) => [k, k])) : melange(melange(icones).slice(0, n).flatMap(i => [i, i]));
   const g = el('div','mem-grille'); zone.appendChild(g);
   const taille = () => { const w = (zone.clientWidth - 40)/cols, h = (zone.clientHeight - 30)/rangs; const s = Math.min(w, h, 110); g.style.setProperty('--s', s+'px'); };
   taille();
@@ -95,7 +95,7 @@ J.memory = (zone, o) => {
   const ch = chrono(o, s => { if (!fini) o.hud('⏱ ' + Math.floor(s) + ' s', '❌ ' + erreurs); });
   o.hud('⏱ 0 s', '❌ 0');
   cartes.forEach(ic => {
-    const c = el('button','mem-carte', `<span class="dos">✦</span><span class="face">${ic}</span>`); c.dataset.ic = ic; g.appendChild(c);
+    const c = el('button','mem-carte' + (o.photos ? ' photo' : ''), o.photos ? `<span class="dos">✦</span><span class="face" style="background-image:url('${o.photos[ic].src}')"></span>` : `<span class="dos">✦</span><span class="face">${ic}</span>`); c.dataset.ic = ic; g.appendChild(c);
     c.onclick = () => {
       if (bloque || fini || c.classList.contains('vue') || c.classList.contains('ok')) return;
       c.classList.add('vue'); o.son.ping(79, .1); ouvertes.push(c);
@@ -141,7 +141,7 @@ const QUESTIONS = {
   ]
 };
 J.quiz = (zone, o) => {
-  const qs = melange(QUESTIONS[o.niveau > 1 ? 2 : 1]).slice(0, 8), T = 15;
+  const qs = o.questions ? melange(o.questions).slice(0, 10) : melange(QUESTIONS[o.niveau > 1 ? 2 : 1]).slice(0, 8), T = 15;
   let i = 0, pts = 0, bonnes = 0, fini = false, tm = null;
   const box = el('div','quiz'); zone.appendChild(box);
   const suivante = () => {
@@ -281,7 +281,7 @@ function imagePuzzle(D, niveau){
   return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
 }
 J.taquin = (zone, o) => {
-  const N = 3, img = imagePuzzle(o.D, o.niveau);
+  const N = 3, img = o.image || imagePuzzle(o.D, o.niveau);
   const box = el('div','taquin'); zone.appendChild(box);
   const s = Math.min(zone.clientWidth - 30, zone.clientHeight - 110, 420); box.style.setProperty('--t', s+'px');
   const apercu = el('div','taquin-modele', `<img src="${img}" alt="Modèle"><span>Modèle</span>`); zone.appendChild(apercu);
@@ -330,9 +330,10 @@ J.traineau = (zone, o) => {
     obst = obst.filter(b => b.x > -60); objs = objs.filter(s => s.x > -30 && !s.pris);
     // traîneau
     const ty = sol + y;
+    if (o.sprite){ const iw = 128, ih = iw*o.sprite.naturalHeight/o.sprite.naturalWidth; x.drawImage(o.sprite, sx - 26, ty - ih + 4, iw, ih); } else {
     x.fillStyle = '#c0392b'; x.beginPath(); x.moveTo(sx, ty - 8); x.lineTo(sx + sw - 10, ty - 8); x.quadraticCurveTo(sx + sw, ty - 8, sx + sw, ty - sh); x.lineTo(sx + 14, ty - sh); x.quadraticCurveTo(sx, ty - sh, sx, ty - 8); x.fill();
     x.strokeStyle = '#f4c95d'; x.lineWidth = 3.5; x.beginPath(); x.moveTo(sx - 4, ty - 1); x.lineTo(sx + sw, ty - 1); x.quadraticCurveTo(sx + sw + 12, ty - 1, sx + sw + 10, ty - 12); x.stroke();
-    x.fillStyle = '#2a6fdb'; x.fillRect(sx + 10, ty - sh - 16, 18, 16); x.fillStyle = '#1e9e6a'; x.fillRect(sx + 30, ty - sh - 22, 20, 22); x.fillStyle = '#ffe39a'; x.fillRect(sx + 17, ty - sh - 16, 4, 16); x.fillRect(sx + 38, ty - sh - 22, 4, 22);
+    x.fillStyle = '#2a6fdb'; x.fillRect(sx + 10, ty - sh - 16, 18, 16); x.fillStyle = '#1e9e6a'; x.fillRect(sx + 30, ty - sh - 22, 20, 22); x.fillStyle = '#ffe39a'; x.fillRect(sx + 17, ty - sh - 16, 4, 16); x.fillRect(sx + 38, ty - sh - 22, 4, 22); }
     if (!fini){
       for (const b of obst){ if (b.x - b.w*.32 < sx + sw - 8 && b.x + b.w*.32 > sx + 8 && ty > sol - b.h*.78){ fini = true; o.son.boum(); const r = cv.c.getBoundingClientRect(); o.fx.etincelles(r.left + sx + sw, r.top + ty - 20, 30);
         setTimeout(() => o.fin(borne(Math.round(t/duree*80) + etoiles*2, 0, 100), `Tenu ${Math.round(t)} s, ${etoiles} étoile${etoiles>1?'s':''}`), 900); break; } }
@@ -488,6 +489,157 @@ J.labyrinthe = (zone, o) => {
   return () => { fini = true; ch.stop(); stop(); removeEventListener('keydown', clavier); };
 };
 
+
+/* =====================================================================
+   LES JEUX DE LOLA ET CHARLOTTE (photos de famille, réservées aux joueurs connectés)
+   o.famille = { photos:[{n, qui:'L'|'C'|'LC'|'?', src}], paysage, traineau, quiz, ages }
+   ===================================================================== */
+const charger = src => new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ko; i.src = src; });
+const photosDe = (o, f) => ((o.famille && o.famille.photos) || []).filter(f);
+function carre(src, cb){
+  charger(src).then(im => { const s = Math.min(im.naturalWidth, im.naturalHeight), c = document.createElement('canvas'); c.width = c.height = 600;
+    c.getContext('2d').drawImage(im, (im.naturalWidth - s)/2, Math.max(0, (im.naturalHeight - s)/2 - s*.08), s, s, 0, 0, 600, 600); cb(c.toDataURL('image/jpeg', .85)); }).catch(() => cb(null));
+}
+
+/* ---------- Le puzzle de famille ---------- */
+J.puzzlefamille = (zone, o) => {
+  const ph = photosDe(o, p => p.qui === 'LC'), choix = ph.find(p => p.n === (o.niveau > 1 ? 8 : 3)) || ph[0];
+  if (!choix) return J.taquin(zone, o);
+  let stop = null, annule = false;
+  zone.innerHTML = '<div class="fam-attente">📸 Préparation de la photo…</div>';
+  carre(choix.src, img => { if (annule) return; zone.innerHTML = ''; stop = J.taquin(zone, Object.assign({}, o, {image: img})); });
+  return () => { annule = true; if (stop) stop(); };
+};
+
+/* ---------- Le memory des souvenirs ---------- */
+J.memoryfamille = (zone, o) => {
+  const ph = melange(photosDe(o, () => true)), n = o.niveau > 1 ? 10 : 8;
+  if (ph.length < n) return J.memory(zone, o);
+  return J.memory(zone, Object.assign({}, o, {photos: ph.slice(0, n)}));
+};
+
+/* ---------- Lola ou Charlotte ? ---------- */
+J.lolaoucharlotte = (zone, o) => {
+  const L = photosDe(o, p => p.qui === 'L'), C = photosDe(o, p => p.qui === 'C');
+  if (L.length < 3 || C.length < 3) return J.quiz(zone, o);
+  const N = 10, T = o.niveau > 1 ? 3.2 : 4.2;
+  const tours = melange(melange(L).slice(0, 5).concat(melange(C).slice(0, 5))).slice(0, N);
+  const box = el('div', 'lc'); zone.appendChild(box);
+  let i = 0, pts = 0, bonnes = 0, fini = false, tm = null;
+  const suivant = () => {
+    if (fini) return;
+    if (i >= tours.length){ fini = true; return o.fin(borne(Math.round(pts), 0, 100), `${bonnes} bonne${bonnes>1?'s':''} réponse${bonnes>1?'s':''} sur ${tours.length}`); }
+    const p = tours[i], fx = rnd(30, 70), fy = rnd(25, 55), z = o.niveau > 1 ? rnd(3.2, 4.2) : rnd(2.4, 3.2);
+    box.innerHTML = `<div class="quiz-num">Photo ${i+1} / ${tours.length}</div><div class="quiz-barre"><i></i></div>
+      <div class="lc-photo"><img src="${p.src}" alt="" style="transform-origin:${fx}% ${fy}%;transform:scale(${z});filter:blur(${o.niveau > 1 ? 16 : 12}px)"></div>
+      <div class="lc-btns"><button class="lc-btn" data-q="L">Lola</button><button class="lc-btn" data-q="C">Charlotte</button></div>`;
+    const img = box.querySelector('img'), barre = box.querySelector('.quiz-barre i');
+    requestAnimationFrame(() => requestAnimationFrame(() => { img.style.transition = `transform ${T}s ease-out, filter ${T*.8}s ease-out`; img.style.transform = 'scale(1)'; img.style.filter = 'blur(0)'; }));
+    const d = performance.now(); let rep = false;
+    const repondre = (q, b) => {
+      if (rep || fini) return; rep = true; clearInterval(tm);
+      const e = (performance.now() - d)/1000, reste = Math.max(0, T - e)/T;
+      img.style.transition = 'none'; img.style.transform = 'scale(1)'; img.style.filter = 'none';
+      box.querySelectorAll('.lc-btn').forEach(x => { if (x.dataset.q === p.qui) x.classList.add('bon'); });
+      if (q === p.qui){ bonnes++; pts += 4 + 6*reste; o.son.carillon(79); const r = b.getBoundingClientRect(); o.fx.etincelles(r.left + r.width/2, r.top + r.height/2, 18); }
+      else { if (b) b.classList.add('faux'); o.son.refus(); }
+      o.hud('✅ ' + bonnes, '⭐ ' + Math.round(pts)); i++; setTimeout(suivant, 1300);
+    };
+    box.querySelectorAll('.lc-btn').forEach(b => b.onclick = () => repondre(b.dataset.q, b));
+    tm = setInterval(() => { const e = (performance.now() - d)/1000; barre.style.width = Math.max(0, 100 - e/(T*2)*100) + '%'; if (e >= T*2) repondre('', null); }, 100);
+  };
+  o.hud('✅ 0', '⭐ 0'); suivant();
+  return () => { fini = true; clearInterval(tm); };
+};
+
+/* ---------- Quel âge avait-elle ? ---------- */
+J.quelage = (zone, o) => {
+  const ages = (o.famille && o.famille.ages) || {};
+  const ph = melange(photosDe(o, p => (p.qui === 'L' || p.qui === 'C') && ages[p.n] !== undefined)).slice(0, 8);
+  if (ph.length < 5) return J.lolaoucharlotte(zone, Object.assign({}, o, {niveau: 2}));
+  const box = el('div', 'lc'); zone.appendChild(box);
+  let i = 0, pts = 0, exacts = 0, fini = false; const par = 100/ph.length;
+  const suivant = () => {
+    if (fini) return;
+    if (i >= ph.length){ fini = true; return o.fin(borne(Math.round(pts), 0, 100), `${exacts} âge${exacts>1?'s':''} pile sur ${ph.length}`); }
+    const p = ph[i], age = Number(ages[p.n]), nom = p.qui === 'L' ? 'Lola' : 'Charlotte';
+    box.innerHTML = `<div class="quiz-num">Photo ${i+1} / ${ph.length}</div><h3 class="lc-q">Quel âge avait ${nom} ?</h3>
+      <div class="lc-photo"><img src="${p.src}" alt=""></div><div class="lc-ages">${[1,2,3,4,5,6,7,8,9,10].map(a => `<button class="lc-age" data-a="${a}">${a}</button>`).join('')}</div>`;
+    box.querySelectorAll('.lc-age').forEach(b => b.onclick = () => {
+      if (fini || box.dataset.rep === String(i)) return; box.dataset.rep = String(i);
+      const a = Number(b.dataset.a), ec = Math.abs(a - age), g = ec === 0 ? 1 : ec === 1 ? .55 : ec === 2 ? .2 : 0;
+      pts += par*g; if (ec === 0){ exacts++; o.son.carillon(79); const r = b.getBoundingClientRect(); o.fx.etincelles(r.left + r.width/2, r.top + r.height/2, 18); } else if (g) o.son.ping(76, .12); else o.son.refus();
+      box.querySelectorAll('.lc-age').forEach(x => { if (Number(x.dataset.a) === age) x.classList.add('bon'); });
+      if (ec) b.classList.add(g ? 'presque' : 'faux');
+      o.hud('🎯 ' + exacts, '⭐ ' + Math.round(pts)); i++; setTimeout(suivant, 1500);
+    });
+  };
+  o.hud('🎯 0', '⭐ 0'); suivant();
+  return () => { fini = true; };
+};
+
+/* ---------- Le quiz des filles ---------- */
+J.quizfilles = (zone, o) => {
+  const q = (o.famille && o.famille.quiz) || [];
+  if (q.length < 5) return J.quiz(zone, Object.assign({}, o, {niveau: 2}));
+  return J.quiz(zone, Object.assign({}, o, {questions: q}));
+};
+
+/* ---------- Les 7 différences ---------- */
+const DIFFS = [ // x0, y0, x1, y1 (fractions de la photo du coin du feu), effet
+  [.487,.084,.629,.238,'hue',115], [.768,.395,.83,.515,'flip'], [.832,.485,.94,.525,'hue',190], [.40,.80,.525,.98,'hue',160],
+  [.85,.82,1,1,'hue',250], [.005,.59,.1,.78,'hue',140], [.93,0,1,.33,'flip']
+];
+J.differences = (zone, o) => {
+  const src = o.famille && o.famille.paysage;
+  if (!src) return J.intrus(zone, o);
+  const duree = 120; let fini = false, trouve = new Set(), penal = 0, stopCh = null;
+  const box = el('div', 'diff'); zone.appendChild(box);
+  box.innerHTML = '<div class="fam-attente">🔍 Préparation des images…</div>';
+  charger(src).then(im => {
+    if (fini) return;
+    const iw = im.naturalWidth, ih = im.naturalHeight, mod = document.createElement('canvas'); mod.width = iw; mod.height = ih;
+    const g = mod.getContext('2d'); g.drawImage(im, 0, 0);
+    DIFFS.forEach(([x0, y0, x1, y1, t, a]) => {
+      const w = (x1-x0)*iw, h = (y1-y0)*ih, tmp = document.createElement('canvas'); tmp.width = w; tmp.height = h; const tg = tmp.getContext('2d');
+      if (t === 'hue'){ tg.filter = `hue-rotate(${a}deg) saturate(1.15)`; tg.drawImage(im, x0*iw, y0*ih, w, h, 0, 0, w, h); }
+      else { tg.translate(w, 0); tg.scale(-1, 1); tg.drawImage(im, x0*iw, y0*ih, w, h, 0, 0, w, h); }
+      tg.filter = 'none'; tg.globalCompositeOperation = 'destination-in';
+      const rg = tg.createRadialGradient(w/2, h/2, Math.min(w,h)*.3, w/2, h/2, Math.max(w,h)*.55); rg.addColorStop(0, '#000'); rg.addColorStop(.75, 'rgba(0,0,0,.9)'); rg.addColorStop(1, 'rgba(0,0,0,0)');
+      tg.setTransform(1,0,0,1,0,0); tg.fillStyle = rg; tg.fillRect(0, 0, w, h);
+      g.drawImage(tmp, x0*iw, y0*ih);
+    });
+    const Wz = zone.clientWidth - 12, Hz = zone.clientHeight - 12, cote = Wz/Hz > 2.2 * (iw/ih) / 1.6;
+    let w, h; if (cote){ w = Math.min((Wz - 10)/2, Hz*iw/ih); h = w*ih/iw; } else { h = Math.min((Hz - 10)/2, Wz*ih/iw); w = h*iw/ih; }
+    box.innerHTML = ''; box.classList.toggle('cote', cote);
+    const vues = [im.src, mod.toDataURL('image/jpeg', .9)].map(s => { const v = el('div', 'diff-vue'); v.style.width = w + 'px'; v.style.height = h + 'px'; v.innerHTML = `<img src="${s}" alt="">`; box.appendChild(v); return v; });
+    const marquer = k => vues.forEach(v => { const [x0, y0, x1, y1] = DIFFS[k], m = el('i', 'diff-rond'); Object.assign(m.style, {left: x0*100 + '%', top: y0*100 + '%', width: (x1-x0)*100 + '%', height: (y1-y0)*100 + '%'}); v.appendChild(m); });
+    const ch = chrono(o, s => { if (fini) return; const r = Math.max(0, duree - s - penal); o.hud('⏱ ' + Math.ceil(r) + ' s', '🔍 ' + trouve.size + ' / 7'); if (r <= 0) terminer(); });
+    stopCh = () => ch.stop();
+    const terminer = () => { if (fini) return; fini = true; ch.stop(); const r = Math.max(0, duree - ch.s() - penal);
+      DIFFS.forEach((d, k) => { if (!trouve.has(k)) marquer(k); });
+      const pts = trouve.size*11 + (trouve.size === 7 ? Math.round(23*r/duree) : 0);
+      setTimeout(() => o.fin(borne(pts, 0, 100), `${trouve.size} différence${trouve.size>1?'s':''} sur 7` + (trouve.size === 7 ? ` en ${Math.round(ch.s() + penal)} s` : '')), 1200); };
+    vues.forEach(v => v.addEventListener('pointerdown', e => {
+      if (fini) return; const r = v.getBoundingClientRect(), fx = (e.clientX - r.left)/r.width, fy = (e.clientY - r.top)/r.height, mx = .025, my = .045;
+      const k = DIFFS.findIndex(([x0, y0, x1, y1], kk) => !trouve.has(kk) && fx > x0 - mx && fx < x1 + mx && fy > y0 - my && fy < y1 + my);
+      if (k >= 0){ trouve.add(k); marquer(k); o.son.carillon(79); o.fx.etincelles(e.clientX, e.clientY, 18); if (trouve.size === 7) terminer(); }
+      else if (!DIFFS.some(([x0, y0, x1, y1]) => fx > x0 - mx && fx < x1 + mx && fy > y0 - my && fy < y1 + my)){ penal += 3; o.son.refus(); const m = el('i', 'diff-rate'); m.style.left = fx*100 + '%'; m.style.top = fy*100 + '%'; v.appendChild(m); setTimeout(() => m.remove(), 700); }
+    }));
+    o.hud('⏱ ' + duree + ' s', '🔍 0 / 7');
+  }).catch(() => { if (!fini) { box.remove(); J.intrus(zone, o); } });
+  return () => { fini = true; if (stopCh) stopCh(); };
+};
+
+/* ---------- La course du traîneau de Lola et Charlotte ---------- */
+J.traineaufilles = (zone, o) => {
+  const s = o.famille && o.famille.traineau;
+  if (!s) return J.traineau(zone, o);
+  let stop = null, annule = false;
+  charger(s).then(im => { if (!annule) stop = J.traineau(zone, Object.assign({}, o, {sprite: im})); }).catch(() => { if (!annule) stop = J.traineau(zone, o); });
+  return () => { annule = true; if (stop) stop(); };
+};
+
 J.infos = {
   flocons:   {nom:'Attrape-flocons',        ico:'❄️', regle:"Glisse le doigt pour déplacer la hotte. Attrape les flocons (+1) et les étoiles (+5), évite le charbon (−3). 40 secondes !"},
   memory:    {nom:'Memory de Noël',         ico:'🃏', regle:"Retourne les cartes deux par deux et retrouve toutes les paires, le plus vite possible et avec le moins d'erreurs."},
@@ -500,7 +652,14 @@ J.infos = {
   mots:      {nom:'Les mots mélangés',      ico:'🔤', regle:"Remets les lettres dans l'ordre pour retrouver 5 mots de Noël. Plus tu es rapide, plus ça rapporte."},
   intrus:    {nom:"Cherche l'intrus",       ico:'🔎', regle:"Dans chaque grille, un dessin est différent des autres : trouve-le ! 10 grilles, chaque erreur coûte 2 secondes."},
   rythme:    {nom:'Le rythme de Noël',      ico:'🎵', regle:"Touche la bonne colonne au moment où la note arrive sur le cercle : c'est toi qui joues la musique !"},
-  labyrinthe:{nom:'Le labyrinthe du renne', ico:'🦌', regle:"Fais glisser ton doigt (ou utilise les flèches) pour guider le renne jusqu'à la maison."}
+  labyrinthe:{nom:'Le labyrinthe du renne', ico:'🦌', regle:"Fais glisser ton doigt (ou utilise les flèches) pour guider le renne jusqu'à la maison."},
+  puzzlefamille:  {nom:'Le puzzle de famille',      ico:'🧩', regle:"Une photo de Lola et Charlotte petites est mélangée ! Touche une pièce à côté de la case vide pour la faire glisser et reconstitue la photo."},
+  memoryfamille:  {nom:'Le memory des souvenirs',   ico:'📸', regle:"Retourne les cartes deux par deux et retrouve toutes les paires de photos de Lola et Charlotte, le plus vite possible."},
+  lolaoucharlotte:{nom:'Lola ou Charlotte ?',       ico:'👧', regle:"Une photo d'enfance floue et très zoomée apparaît petit à petit. C'est Lola ou Charlotte ? Plus tu réponds vite, plus tu gagnes de points. 10 photos."},
+  quelage:        {nom:'Quel âge avait-elle ?',     ico:'🎂', regle:"Une photo de Lola ou de Charlotte petite : devine l'âge qu'elle avait. L'âge exact rapporte le plus, à un an près ça rapporte encore un peu."},
+  quizfilles:     {nom:'Le quiz des filles',        ico:'💬', regle:"Des questions sur Lola et Charlotte : souvenirs, bêtises, petites habitudes… 15 secondes par question, plus tu es rapide, plus ça rapporte."},
+  differences:    {nom:'Les 7 différences',         ico:'🔍', regle:"Deux photos du coin du feu presque pareilles : touche les 7 différences. 2 minutes ! Chaque touche au mauvais endroit coûte 3 secondes."},
+  traineaufilles: {nom:'Le traîneau des filles',    ico:'🛷', regle:"Lola et Charlotte partent en traîneau ! Touche l'écran pour sauter par-dessus les sapins et ramasse les étoiles. Tiens 45 secondes !"}
 };
 window.JEUX = J;
 })();
