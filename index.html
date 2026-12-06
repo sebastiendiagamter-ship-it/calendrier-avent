@@ -639,7 +639,7 @@ body.mode-photo #intro h1,body.mode-photo #intro p{text-shadow:0 2px 12px rgba(0
 #splash{position:fixed;inset:0;z-index:80;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;cursor:pointer;overflow:hidden;
   background:radial-gradient(circle at 50% 42%,#8a1424 0%,#4a0a12 55%,#1e0407 100%);animation:fxLeve .8s 2.9s cubic-bezier(.4,0,.2,1) forwards}
 #splash.fin{animation:fxLeve .45s cubic-bezier(.4,0,.2,1) forwards}
-#splash .piece{position:relative;width:118px;height:118px;perspective:700px}
+#splash .sp-piece{position:relative;width:118px;height:118px;perspective:700px}
 #splash .coin{position:absolute;inset:0;border-radius:26px;overflow:hidden;-webkit-backface-visibility:hidden;backface-visibility:hidden;background:#5a0d17 url(https://d2ol7oe51mr4n9.cloudfront.net/user_3N3re6AonbVshQRKsTwaAQrJ8Zm/2eaed1e4-9516-4283-a668-9b2526c63dd3.png) center/cover no-repeat;animation:fxPiece 1.4s .1s cubic-bezier(.2,.7,.2,1) both}
 #splash .coin::after{content:'';position:absolute;inset:0;border-radius:26px;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.75) 48%,rgba(255,255,255,.15) 55%,transparent 65%);
   background-size:260% 100%;background-position:120% 0;animation:fxReflet 1.2s 1.5s ease-out both}
@@ -2140,7 +2140,7 @@ function splash(){
   const s = document.createElement('div'); s.id = 'splash';
   const prenom = Session.prenom ? 'Bonjour ' + Session.prenom + ' !' : 'Noël au coin du feu';
   let fl = ''; for (let i=0;i<18;i++) fl += `<i class="fl" style="left:${(i*5.7+rnd(0,4)).toFixed(1)}%;font-size:${rnd(9,18).toFixed(0)}px;animation-duration:${rnd(4,8).toFixed(1)}s;animation-delay:-${rnd(0,6).toFixed(1)}s">❄</i>`;
-  s.innerHTML = fl + `<div class="piece"><div class="coin"></div><div class="om"></div></div><div class="nm"><b>${esc(CFG.titre || "Le Défi de l'Avent")}</b></div><div class="ft"></div><div class="ss">${esc(prenom)}</div>`;
+  s.innerHTML = fl + `<div class="sp-piece"><div class="coin"></div><div class="om"></div></div><div class="nm"><b>${esc(CFG.titre || "Le Défi de l'Avent")}</b></div><div class="ft"></div><div class="ss">${esc(prenom)}</div>`;
   document.body.appendChild(s);
   const fin = () => { if (!s.isConnected) return; s.classList.add('fin'); setTimeout(() => s.remove(), 500); };
   s.onclick = fin; setTimeout(() => s.remove(), 3800);
