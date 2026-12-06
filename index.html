@@ -543,6 +543,10 @@ body.mode-photo #chat-onglets button{background:rgba(255,248,230,.12)}
 body.mode-photo #chat-onglets button.actif{background:#ffe7a0;color:#5a0d17}
 body.mode-photo .chat-msg.moi .chat-bulle{background:linear-gradient(135deg,#2e8b57,#1a5c37)}
 body.mode-photo .chat-av{background:rgba(244,201,93,.22)}
+
+#intro{background:radial-gradient(ellipse at 50% 85%,rgba(255,140,40,.35),rgba(0,0,0,0) 55%),radial-gradient(circle at 50% 45%,rgba(90,13,23,.88),rgba(30,4,8,.97))}
+body.mode-photo #intro{background:linear-gradient(to bottom,rgba(30,4,8,.15) 0%,rgba(30,4,8,.55) 40%,rgba(30,4,8,.62) 60%,rgba(30,4,8,.2) 100%)}
+body.mode-photo #intro h1,body.mode-photo #intro p{text-shadow:0 2px 12px rgba(0,0,0,.85)}
 </style>
 </head>
 <body>
@@ -673,7 +677,7 @@ body.mode-photo .chat-av{background:rgba(244,201,93,.22)}
       <button id="cx-retour" class="lien">Changer d'adresse</button>
     </div>
     <p id="intro-bonjour" class="cache"></p>
-    <button id="entrer" class="cache">Entrer dans la forêt</button>
+    <button id="entrer" class="cache">Entrer au coin du feu</button>
     <p class="intro-son">🔊 Monte le son pour la musique</p>
   </div>
 </div>
@@ -1709,12 +1713,24 @@ const Photo = {
   },
   img: {}, taille: {}, actif: false, sens: null, charge: false, nbEtin: 0,
   cle(nom){ return 'defi-decor-' + ANNEE + '-v' + this.VERSION + '-' + nom; },
+  async depuisCache(){
+    if (!Session.jeton || API.demo) return;
+    for (const nom of Object.keys(this.DEF)){
+      let data = null; try { data = localStorage.getItem(this.cle(nom)); } catch(e){}
+      if (!data || this.img[nom]) continue;
+      const im = new Image(); im.src = data;
+      try { await im.decode(); } catch(e){ continue; }
+      this.img[nom] = data; this.taille[nom] = [im.naturalWidth, im.naturalHeight];
+      if (!this.actif) this.activer(); else this.placer(true);
+    }
+  },
   async verifier(){
     if (this.charge || !Session.jeton || API.demo) return;
     const dispo = (ETAT.decors || []).filter(n => this.DEF[n]);
     if (!dispo.length) return;
     this.charge = true;
     for (const nom of dispo){
+      if (this.img[nom]) continue;
       let data = null;
       try { data = localStorage.getItem(this.cle(nom)); } catch(e){}
       if (!data){
@@ -1801,7 +1817,7 @@ function demarrer(){
   $('#titre').textContent = CFG.titreCourt || CFG.titre; $('#intro-titre').textContent = CFG.titre; $('#intro-sous').textContent = CFG.sousTitre || ''; document.title = CFG.titre;
   if (APERCU !== null || API.demo){ const a = document.createElement('div'); a.id='apercu'; a.textContent = (API.demo ? 'Démo' : 'Aperçu') + (APERCU !== null ? ' : ' + (APERCU===0 ? 'avant le 1er déc.' : APERCU + ' déc.') : ''); document.body.appendChild(a); }
   construireSapin(); construireVillage(); majBoutonSon();
-  W = $('#scene').clientWidth || innerWidth; H = $('#scene').clientHeight || innerHeight; ciel(); Neige.init(); FX.init(); miseEnPage(); majEtats();
+  W = $('#scene').clientWidth || innerWidth; H = $('#scene').clientHeight || innerHeight; ciel(); Neige.init(); FX.init(); miseEnPage(); majEtats(); Photo.depuisCache();
   addEventListener('resize', () => { miseEnPage(); });
   setInterval(() => { majEtats(); }, 60000);
   setInterval(() => { if (!document.hidden && !occupe) rafraichir(true); }, 90000);

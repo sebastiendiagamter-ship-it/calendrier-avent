@@ -7,6 +7,6 @@ window.DEFI = {
   annee: 2026,
   titre: "Le Défi de l'Avent",
   titreCourt: "Défi de l'Avent",
-  sousTitre: "La forêt enchantée de la famille Malatier",
+  sousTitre: "Noël au coin du feu chez les Malatier",
   api: "https://script.google.com/macros/s/AKfycbzsTOF61vjRSBl61TH31NXU58vQkMo-ALyfRxZDcHwM3YR9OekE9tU_7GURfSf9KhO8/exec"
 };
