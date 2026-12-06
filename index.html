@@ -83,6 +83,26 @@ button{font-family:inherit;cursor:pointer}
 
 
 
+
+/* question bonus du jour */
+#btn-question{animation:qPulse 1.8s ease-in-out infinite;background:linear-gradient(135deg,#f4c95d,#e0752d)!important}
+@keyframes qPulse{50%{box-shadow:0 0 0 5px rgba(244,201,93,.3),0 0 18px rgba(244,201,93,.8)}}
+#question{position:fixed;inset:0;z-index:44;display:flex;align-items:center;justify-content:center;padding:14px}
+#question .voile{position:absolute;inset:0;background:rgba(3,6,20,.78);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
+.q-carte{position:relative;max-width:420px;width:100%;text-align:center;animation:monte .5s cubic-bezier(.3,1.4,.5,1) both}
+.q-carte h3{margin:2px 0 8px;font-family:'Mountains of Christmas',cursive;font-size:30px;color:#b3202f}
+.q-titre{font-weight:800;font-size:17px;margin:4px 0 12px;color:#2b2140}
+.q-choix{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.q-choix button{border:none;border-radius:14px;padding:12px 8px;font-weight:800;font-size:15px;background:#fff1c9;color:#5a0d17;box-shadow:inset 0 0 0 2px rgba(244,201,93,.7);transition:transform .15s,background .3s}
+.q-choix button:active{transform:scale(.95)}
+.q-choix button.bon{background:#2e8b57;color:#fff;box-shadow:none}
+.q-choix button.faux{background:#d62839;color:#fff;box-shadow:none}
+.q-choix button.choisi{background:#7c3aed;color:#fff;box-shadow:none}
+.q-choix button:disabled{opacity:1}
+.q-info{font-size:13px;opacity:.75;margin:10px 0 0}
+.q-resultat{font-weight:800;margin:12px 0 0;font-size:15px}
+.q-image{width:170px;height:170px;margin:0 auto 10px;border-radius:50%;background:#ddd 50% 42%/360% no-repeat;filter:blur(1.5px) saturate(1.1);box-shadow:0 0 0 5px #f4c95d;transition:background-size 1.2s ease,filter 1.2s ease}
+.q-image.revele{background-size:cover;filter:none}
 /* points bonus : lutin caché, traîneau, annonces */
 body.mode-photo #traineau{z-index:4}
 #lutin{position:absolute;z-index:3;width:30px;height:30px;margin:-15px 0 0 -15px;padding:0;border:none;background:none;font-size:22px;line-height:30px;cursor:pointer;
@@ -775,6 +795,7 @@ body.mode-photo #bandeau{display:block}
   <div class="titre" id="titre">Le Défi de l'Avent</div>
   <div id="compteur">…</div>
   <button id="btn-finale" class="rond cache" aria-label="Le grand final">🎆</button>
+  <button id="btn-question" class="rond cache" aria-label="Question bonus du jour">❓</button>
   <button id="btn-classement" class="rond" aria-label="Classement">🏆</button>
   <button id="btn-chat" class="rond" aria-label="Discussion">💬<span id="chat-badge" class="cache"></span></button>
   <button id="btn-son" class="rond" aria-label="Couper la musique">🔊</button>
@@ -2240,10 +2261,11 @@ function splash(){
 const Bonus = {
   NOMS: {levetot:'🌅 Lève-tôt (selfie avant 9 h)', serie3:'🔥 Série de 3 jours', serie7:'🔥 Série de 7 jours', tous24:'🏆 Les 24 défis joués',
     premier:'🐓 Premier du jour', equipe:'📲 Appli installée + notifications', traineau:'🛷 Traîneau attrapé', lutin:'🧝 Lutin trouvé',
-    parfait:'💯 Score parfait', duel:'⚔️ Duel gagné', rattrapage:'⏪ Défi rattrapé', message:'💬 Message envoyé', amour:'💖 Gentil message d\'amour'},
+    parfait:'💯 Score parfait', duel:'⚔️ Duel gagné', rattrapage:'⏪ Défi rattrapé', message:'💬 Message envoyé', amour:'💖 Gentil message d\'amour', question:'❓ Question bonus', prono:'🔮 Pronostic réussi'},
   REGLES: [['🌅','Selfie avant 9 h','+5'],['🔥','3 jours de jeu d\'affilée / 7 jours','+10 / +20'],['🏆','Les 24 défis joués','+50'],['🐓','Premier à finir le défi du jour','+5'],
     ['📲','Appli installée et notifications activées','+15'],['🛷','Toucher le traîneau du Père Noël (1 fois par jour)','+3'],['🧝','Trouver le lutin caché dans la photo (1 fois par jour)','+5'],
     ['💬','Envoyer un message (5 par jour maximum)','+2'],['💖','Un gentil message d\'amour (une fois par jour)','+10'],
+    ['❓','Bonne réponse à la question bonus du jour (bouton ❓ en haut)','+5'],['🔮','Pronostic réussi (les jours de pronostic)','+5'],
     ['💯','Score parfait à un défi','+10'],['⚔️','Gagner un duel','+10'],['⏪','Rattraper un défi en retard','+2']],
   liste(p){ return (p || moi()).bonus || []; },
   a(type, cle){ return this.liste().some(b => b[0] === type && (cle === undefined || String(b[2]) === String(cle))); },
@@ -2259,11 +2281,12 @@ const Bonus = {
     if (API.demo) return;
     try { if (estInstallee() && 'Notification' in window && Notification.permission === 'granted' && !this.a('equipe')) this.reclamer('equipe', {}, '📲 Appli installée et notifications activées !'); } catch(e){}
     try { Lutin.placer(); } catch(e){}
+    try { Question.maj(); } catch(e){}
     if (occupe) return;
     const l = this.liste(), cleVu = 'defi-bonus-vu-' + ANNEE, vu = stock.get(cleVu, null), cles = l.map(b => this.cle(b));
     if (vu === null){ const t = l.reduce((s,b) => s + b[1], 0); stock.set(cleVu, cles); if (t > 0) setTimeout(() => this.fete(t, 'Points bonus déjà gagnés : regarde le classement !'), 6000); }
     else {
-      const nv = l.filter(b => !vu.includes(this.cle(b)) && !['traineau','lutin','duel','levetot','message','amour'].includes(b[0]));
+      const nv = l.filter(b => !vu.includes(this.cle(b)) && !['traineau','lutin','duel','levetot','message','amour','question'].includes(b[0]));
       stock.set(cleVu, cles);
       nv.forEach((b, i) => setTimeout(() => this.fete(b[1], this.libelle(b)), 1200 + i*2900));
     }
@@ -2295,6 +2318,38 @@ const Bonus = {
       `<div class="bonus-regles"><b>Comment en gagner :</b>${this.REGLES.map(([e,n,p]) => `<div>${e} ${esc(n)} : <b>${p}</b></div>`).join('')}</div>`;
   }
 };
+/* Question bonus du jour : devine qui (selfie zoomé), pronostic ou culture de Noël, selon le jour */
+const Question = {
+  maj(){ const b = $('#btn-question'); if (b) b.classList.toggle('cache', API.demo || !Session.jeton || !etatCharge || !!ETAT.questionFaite); },
+  async ouvrir(){
+    if ($('#question')) return;
+    const g = document.createElement('div'); g.id = 'question';
+    g.innerHTML = `<div class="voile"></div><div class="carte q-carte"><button class="fermer" aria-label="Fermer">✕</button><h3>❓ Question bonus</h3><div id="q-corps"><p>Chargement…</p></div></div>`;
+    document.body.appendChild(g);
+    const fermer = () => g.remove(); g.querySelector('.fermer').onclick = fermer; g.querySelector('.voile').onclick = fermer;
+    const c = $('#q-corps');
+    let q; try { q = await API.appel('question', {jeton:Session.jeton}); } catch(e){ c.innerHTML = `<p>😕 ${esc(e.message)}</p>`; return; }
+    if (q.deja){ ETAT.questionFaite = true; this.maj(); c.innerHTML = "<p>Tu as déjà répondu aujourd'hui. Nouvelle question demain ! 🎄</p>"; return; }
+    c.innerHTML = (q.image ? `<div class="q-image" style="background-image:url(${q.image})"></div>` : '') +
+      `<p class="q-titre">${esc(q.titre)}</p><div class="q-choix">${q.choix.map(x => `<button>${esc(x)}</button>`).join('')}</div>
+      <p class="q-info">${q.mode === 'prono' ? '🔮 +5 ⭐ demain matin si tu as vu juste (les pronostics ferment à midi)' : '⭐ +5 points si c\'est la bonne réponse. Une seule chance !'}</p>`;
+    c.querySelectorAll('.q-choix button').forEach(b => b.onclick = async () => {
+      c.querySelectorAll('.q-choix button').forEach(x => x.disabled = true);
+      let r; try { r = await API.appel('repondre', {jeton:Session.jeton, reponse:b.textContent}); }
+      catch(e){ c.insertAdjacentHTML('beforeend', `<p class="q-resultat">😕 ${esc(e.message)}</p>`); return; }
+      ETAT.questionFaite = true; this.maj();
+      const img = c.querySelector('.q-image'); if (img) img.classList.add('revele');
+      if (r.prono){ b.classList.add('choisi'); c.insertAdjacentHTML('beforeend', `<p class="q-resultat">🔮 Pari enregistré sur ${esc(b.textContent)} ! Réponse demain.</p>`); return; }
+      c.querySelectorAll('.q-choix button').forEach(x => { if (x.textContent === r.bonne) x.classList.add('bon'); });
+      if (r.ok){
+        const m = moi(); m.bonus = m.bonus || []; const it = ['question', r.points, 'j' + cle(aujourdhui())]; m.bonus.push(it);
+        const vu = stock.get('defi-bonus-vu-' + ANNEE, []); vu.push(Bonus.cle(it)); stock.set('defi-bonus-vu-' + ANNEE, vu);
+        c.insertAdjacentHTML('beforeend', '<p class="q-resultat">🎉 Bonne réponse !</p>'); Bonus.fete(r.points, '❓ Bonne réponse !'); majEtats();
+      } else { b.classList.add('faux'); c.insertAdjacentHTML('beforeend', `<p class="q-resultat">Raté ! C'était « ${esc(r.bonne)} ». Nouvelle chance demain 🍀</p>`); try { Son.ping(60,.2); } catch(e){} }
+    });
+  }
+};
+$('#btn-question').addEventListener('click', () => Question.ouvrir());
 /* Le lutin caché : chaque jour à un endroit différent de la photo */
 const Lutin = {
   dernier: null,
@@ -2624,7 +2679,7 @@ function demarrer(){
     let k = 0; for (let j=1;j<=23;j++) if (ouvertes.has(j)){ const el = decoEls[j]; el.classList.remove('la'); setTimeout(()=>{ el.classList.add('la','apparait'); setTimeout(()=>el.classList.remove('apparait'),1100); }, 600 + (k++)*120); }
     setTimeout(() => pereNoel(/[?&#]perenoel/.test(location.href)), 2500);
     setTimeout(() => Projecteur.essayer(/[?&#]projecteur/.test(location.href)), 2900);
-    setTimeout(function aide(){ if (document.querySelector('#projecteur, #selfie')) return setTimeout(aide, 1500); if (document.querySelector('#pere-noel') || document.querySelector('#finale:not(.cache)')) return; const mobile = estIOS() || /Android/i.test(navigator.userAgent) || innerWidth <= 900; if (estInstallee() || !mobile) Pastille.proposer(); else guideInstall(false); }, 7000);
+    setTimeout(function aide(){ if (document.querySelector('#projecteur, #selfie, #question, #jeu:not(.cache)')) return setTimeout(aide, 1500); if (document.querySelector('#pere-noel') || document.querySelector('#finale:not(.cache)')) return; const mobile = estIOS() || /Android/i.test(navigator.userAgent) || innerWidth <= 900; if (estInstallee() || !mobile) Pastille.proposer(); else guideInstall(false); }, 7000);
     if (estNoel() && !stock.get('defi-finale-' + ANNEE, false)) setTimeout(lancerFinale, 1800);
     else setTimeout(function verifSelfie(){ if (!etatCharge) return setTimeout(verifSelfie, 800); Selfies.exiger(); }, 1500);
   };
