@@ -1885,7 +1885,7 @@ const Chat = {
   async envoyerTexte(texte, a){
     texte = (texte || '').trim(); if (!texte || this.envoi) return false;
     this.envoi = true;
-    try { await API.appel('envoyer', {jeton:Session.jeton, a, texte}); Son.carillon(84); await this.charger(); return true; }
+    try { const r = await API.appel('envoyer', {jeton:Session.jeton, a, texte}); Son.carillon(84); await this.charger(); try { Bonus.messages(r.bonus); } catch(e){} return true; }
     catch(e){ toast('Message non envoyé : ' + e.message); return false; }
     finally { this.envoi = false; }
   },
@@ -2240,9 +2240,10 @@ function splash(){
 const Bonus = {
   NOMS: {levetot:'🌅 Lève-tôt (selfie avant 9 h)', serie3:'🔥 Série de 3 jours', serie7:'🔥 Série de 7 jours', tous24:'🏆 Les 24 défis joués',
     premier:'🐓 Premier du jour', equipe:'📲 Appli installée + notifications', traineau:'🛷 Traîneau attrapé', lutin:'🧝 Lutin trouvé',
-    parfait:'💯 Score parfait', duel:'⚔️ Duel gagné', rattrapage:'⏪ Défi rattrapé'},
+    parfait:'💯 Score parfait', duel:'⚔️ Duel gagné', rattrapage:'⏪ Défi rattrapé', message:'💬 Message envoyé', amour:'💖 Gentil message d\'amour'},
   REGLES: [['🌅','Selfie avant 9 h','+5'],['🔥','3 jours de jeu d\'affilée / 7 jours','+10 / +20'],['🏆','Les 24 défis joués','+50'],['🐓','Premier à finir le défi du jour','+5'],
     ['📲','Appli installée et notifications activées','+15'],['🛷','Toucher le traîneau du Père Noël (1 fois par jour)','+3'],['🧝','Trouver le lutin caché dans la photo (1 fois par jour)','+5'],
+    ['💬','Envoyer un message (5 par jour maximum)','+2'],['💖','Un gentil message d\'amour (une fois par jour)','+10'],
     ['💯','Score parfait à un défi','+10'],['⚔️','Gagner un duel','+10'],['⏪','Rattraper un défi en retard','+2']],
   liste(p){ return (p || moi()).bonus || []; },
   a(type, cle){ return this.liste().some(b => b[0] === type && (cle === undefined || String(b[2]) === String(cle))); },
@@ -2262,7 +2263,7 @@ const Bonus = {
     const l = this.liste(), cleVu = 'defi-bonus-vu-' + ANNEE, vu = stock.get(cleVu, null), cles = l.map(b => this.cle(b));
     if (vu === null){ const t = l.reduce((s,b) => s + b[1], 0); stock.set(cleVu, cles); if (t > 0) setTimeout(() => this.fete(t, 'Points bonus déjà gagnés : regarde le classement !'), 6000); }
     else {
-      const nv = l.filter(b => !vu.includes(this.cle(b)) && !['traineau','lutin','duel','levetot'].includes(b[0]));
+      const nv = l.filter(b => !vu.includes(this.cle(b)) && !['traineau','lutin','duel','levetot','message','amour'].includes(b[0]));
       stock.set(cleVu, cles);
       nv.forEach((b, i) => setTimeout(() => this.fete(b[1], this.libelle(b)), 1200 + i*2900));
     }
@@ -2279,6 +2280,13 @@ const Bonus = {
       const vu = stock.get('defi-bonus-vu-' + ANNEE, []); vu.push(this.cle(m.bonus[m.bonus.length-1])); stock.set('defi-bonus-vu-' + ANNEE, vu);
       if (r.points > 0){ this.fete(r.points, txt); majEtats(); }
     } catch(e){}
+  },
+  messages(gains){
+    if (!gains || !gains.length) return;
+    const m = moi(); m.bonus = m.bonus || []; const vu = stock.get('defi-bonus-vu-' + ANNEE, []);
+    gains.forEach(g => { m.bonus.push(g); vu.push(this.cle(g)); }); stock.set('defi-bonus-vu-' + ANNEE, vu);
+    const t = gains.reduce((s,g) => s + g[1], 0), amour = gains.some(g => g[0] === 'amour');
+    this.fete(t, amour ? '💖 Quel gentil message d\'amour !' : '💬 Merci pour ton message !'); majEtats();
   },
   html(){
     const l = this.liste(), t = l.reduce((s,b) => s + b[1], 0);
