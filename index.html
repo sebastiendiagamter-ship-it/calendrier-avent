@@ -762,7 +762,7 @@ body.fx-entree #photo .boule .pop{transform-box:fill-box;transform-origin:50% 60
 #bandeau{position:absolute;left:0;right:0;bottom:0;z-index:6;height:17px;overflow:hidden;display:none;pointer-events:none;
   background:linear-gradient(rgba(20,4,8,0),rgba(20,4,8,.55));color:#ffe7a0;font-weight:800;font-size:10.5px;line-height:17px;white-space:nowrap;
   text-shadow:0 1px 2px rgba(0,0,0,.8);opacity:.85}
-body.mode-photo #bandeau{display:block}
+body.mode-photo #bandeau{display:none}
 #bandeau .tr{display:inline-flex;animation:fxDefile var(--d,40s) linear infinite}
 #bandeau .tr{flex:none}#bandeau .tr span{flex:none;padding:0 18px}
 @media (prefers-reduced-motion:reduce){#splash{display:none}body.fx-entree *{animation:none!important}#bandeau .tr{animation:none}}
@@ -2546,6 +2546,7 @@ function fxOuvre(carte){
 }
 let bandeauTexte = '';
 function majBandeau(){
+  return; // bandeau défilant supprimé à la demande de Sébastien
   let b = $('#bandeau'); if (!b){ b = document.createElement('div'); b.id = 'bandeau'; $('#scene').appendChild(b); }
   const cl = classement(), jc = Math.min(jourCourant(), 24), l = [];
   if (jc >= 1 && !estNoel()){ const [id] = PROGRAMME[jc]; l.push(`🎁 Défi n°${jc} : ${JEUX.infos[id].nom}` + (estDore(jc) ? ' · points ×2 ✨' : '')); }
