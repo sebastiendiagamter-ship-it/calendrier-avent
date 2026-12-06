@@ -493,6 +493,26 @@ body.avec-fil{--chat-b:calc(128px + var(--bas))}
 #fil-texte{flex:1;min-width:0;font:inherit;font-size:16px;font-weight:600;border:none;border-radius:999px;padding:9px 14px;background:#fff;color:#1b2a55;outline:none;-webkit-user-select:text;user-select:text}
 #fil-envoyer{flex:none;width:40px;height:40px;border:none;border-radius:50%;background:linear-gradient(135deg,#e23b4c,#a51b2b);color:#fff;font-size:17px}
 #fil-envoyer:disabled{opacity:.5}
+/* ===== MODE PHOTO (décor réaliste, visible seulement une fois connecté) ===== */
+#photo{position:absolute;inset:0;overflow:hidden;z-index:3;display:none;background:#1a0d06}
+body.mode-photo #photo{display:block}
+body.mode-photo #ciel,body.mode-photo #aurore,body.mode-photo #lune,body.mode-photo #traineau,body.mode-photo #colline,
+body.mode-photo #foret,body.mode-photo #sapin-wrap,body.mode-photo #sol,body.mode-photo #village,body.mode-photo #neige{display:none!important}
+body.mode-photo #scene{background:#1a0d06}
+#photo .flou{position:absolute;inset:-40px;background-size:cover;background-position:center;filter:blur(22px) brightness(.5)}
+#photo .cadre{position:absolute;opacity:0;transition:opacity .9s ease;height:auto;margin:0;border:none;border-radius:0;box-shadow:none;background:none;overflow:visible}
+#photo .cadre.pret{opacity:1}
+#photo .cadre img{position:absolute;inset:0;width:100%;height:100%;display:block;-webkit-user-drag:none;user-select:none}
+#photo .cadre svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#photo .voile{position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(130% 90% at 50% 45%,rgba(0,0,0,0) 55%,rgba(10,4,0,.45) 100%)}
+#photo .feu{mix-blend-mode:screen;transform-box:fill-box;transform-origin:center bottom;animation:feu 1.7s ease-in-out infinite alternate}
+#photo .feu.b{animation-duration:1.1s;animation-delay:-.4s}
+@keyframes feu{0%{opacity:.35;transform:scale(.94)}35%{opacity:.6;transform:scale(1.03)}70%{opacity:.42;transform:scale(.98)}100%{opacity:.68;transform:scale(1.06)}}
+#photo .etin{mix-blend-mode:screen;opacity:0;transform-box:fill-box;transform-origin:center;transition:opacity 1.2s}
+#photo .etin.on{animation:etin var(--d,2.4s) ease-in-out infinite;animation-delay:var(--r,0s)}
+@keyframes etin{0%,100%{opacity:.15;transform:scale(.6)}50%{opacity:1;transform:scale(1.25)}}
+body.mode-photo .boule .num{paint-order:stroke;stroke:rgba(60,10,10,.55);stroke-width:5px}
 </style>
 </head>
 <body>
@@ -1131,6 +1151,7 @@ function miseEnPage(){
     place(decoEls[j], x-w/2, yf-h-recul, w, h, i%2 ? 2 : 3);
   });
   Neige.taille(); FX.taille(); dessinerForet();
+  if (typeof Photo !== 'undefined') Photo.placer();
 }
 function dessinerForet(){
   const al = i => { const v = Math.sin(i*99.13+7.7)*43758.5; return v - Math.floor(v); };
@@ -1199,7 +1220,7 @@ async function rafraichir(silencieux){
   if (!Session.jeton) return;
   try { ETAT = await API.appel('etat', {jeton:Session.jeton}); etatCharge = true; }
   catch(e){ if (/jeton/i.test(e.message)) { deconnecter(); return; } if (!silencieux) toast('Pas de connexion pour le moment, réessaie dans un instant'); }
-  majEtats(); animerNouveaux();
+  majEtats(); animerNouveaux(); Photo.verifier();
 }
 function deconnecter(){ Session.jeton = null; Session.prenom = ''; stock.set(CLE_SESSION, {}); location.reload(); }
 
@@ -1221,6 +1242,7 @@ function majEtats(){
   ouvertes = new Set(); for (let j=1;j<=nbDeco;j++) ouvertes.add(j);
   for (let j=1;j<=23;j++){ if (!ouvertes.has(j)) decoEls[j].classList.remove('la'); else if (premierAffichage) decoEls[j].classList.add('la'); }
   $('#etoile-sapin').classList.toggle('allumee', nbDeco >= 23 || estNoel());
+  if (typeof Photo !== 'undefined') Photo.etincelles(nbDeco);
   Neige.majLucioles();
   // compteur
   const d = aujourdhui(), c = $('#compteur');
@@ -1250,6 +1272,8 @@ async function recompenses(nouveaux){
   nouveaux.forEach(j => decoEls[j].dataset.anim = '1');
   for (const j of nouveaux){
     const el = decoEls[j]; delete el.dataset.anim; el.classList.add('la','apparait'); setTimeout(()=>el.classList.remove('apparait'), 1100);
+    if (Photo.actif){ const [x,y] = Photo.centre(); Son.pop(); setTimeout(()=>Son.carillon(84), 150); FX.etincelles(x, y, 40);
+      if (nouveaux.length <= 3){ toast('Le sapin brille un peu plus fort ✨', 3000); await pause(1300); } else await pause(250); continue; }
     const r = el.getBoundingClientRect(); Son.pop(); setTimeout(()=>Son.carillon(84), 150); FX.etincelles(r.left+r.width/2, r.top+r.height/2, 40);
     if (nouveaux.length <= 3){ toast('La forêt s\'agrandit : ' + DECOR[j][0] + ' arrive !', 3000); await pause(1300); } else await pause(250);
   }
@@ -1636,6 +1660,113 @@ function etapeConnexion(n){
   $('#entrer').classList.toggle('cache', n !== 3); $('#intro-bonjour').classList.toggle('cache', n !== 3);
   if (n === 3) $('#intro-bonjour').textContent = 'Bonjour ' + (Session.prenom || '') + ' ! 👋';
 }
+/* =========================================================
+   MODE PHOTO : la vraie photo de famille en fond, les boules sur son sapin
+   (les photos sont gardées sur le serveur et envoyées seulement aux joueurs connectés)
+   ========================================================= */
+const Photo = {
+  VERSION: 1,
+  // x en fraction de la largeur, y en fraction de la hauteur de la photo
+  DEF: {
+    paysage: { r:.016, etoile:[.805,.012], feu:[[.275,.56,.11],[.275,.62,.07]],
+      vx:[.05,.995], arbre:[.68,.94], vy:[0,1],
+      pts:[[.81,.045],[.785,.105],[.835,.105],[.76,.165],[.81,.165],[.86,.165],[.735,.225],[.785,.225],[.835,.225],[.885,.225],
+           [.71,.29],[.76,.29],[.81,.29],[.86,.29],[.91,.29],[.705,.355],[.755,.355],[.805,.355],[.855,.355],[.905,.355],[.70,.42],[.74,.42],[.87,.42],[.92,.42]] },
+    portrait: { r:.038, etoile:[.575,.013], feu:[[.03,.62,.12],[.03,.66,.08]],
+      vx:[0,1], arbre:[.33,.92], vy:[.035,1],
+      pts:[[.59,.075],[.53,.13],[.65,.13],[.47,.185],[.59,.185],[.71,.185],[.43,.24],[.54,.24],[.65,.24],[.76,.24],
+           [.37,.30],[.48,.30],[.59,.30],[.70,.30],[.81,.30],[.45,.37],[.56,.37],[.67,.37],[.78,.37],[.88,.37],[.55,.44],[.66,.44],[.77,.44],[.88,.44]] }
+  },
+  img: {}, taille: {}, actif: false, sens: null, charge: false, nbEtin: 0,
+  cle(nom){ return 'defi-decor-' + ANNEE + '-v' + this.VERSION + '-' + nom; },
+  async verifier(){
+    if (this.charge || !Session.jeton || API.demo) return;
+    const dispo = (ETAT.decors || []).filter(n => this.DEF[n]);
+    if (!dispo.length) return;
+    this.charge = true;
+    for (const nom of dispo){
+      let data = null;
+      try { data = localStorage.getItem(this.cle(nom)); } catch(e){}
+      if (!data){
+        try { const r = await API.appel('decor', {jeton:Session.jeton, nom}); data = r.data; } catch(e){ data = null; }
+        if (data){ try { for (const k of Object.keys(localStorage)) if (k.startsWith('defi-decor-') && k.endsWith('-' + nom)) localStorage.removeItem(k); localStorage.setItem(this.cle(nom), data); } catch(e){} }
+      }
+      if (!data) continue;
+      const im = new Image(); im.src = data;
+      try { await im.decode(); } catch(e){ continue; }
+      this.img[nom] = data; this.taille[nom] = [im.naturalWidth, im.naturalHeight];
+      if (!this.actif) this.activer();
+      else this.placer(true);
+    }
+  },
+  activer(){
+    this.actif = true;
+    const p = document.createElement('div'); p.id = 'photo';
+    p.innerHTML = `<div class="flou"></div><div class="cadre"><img alt="La famille au coin du feu avec le Père Noël"><svg xmlns="http://www.w3.org/2000/svg"><defs>
+      <radialGradient id="ph-feu" cx=".5" cy=".6" r=".5"><stop offset="0" stop-color="#ffcf6a" stop-opacity=".95"/><stop offset=".45" stop-color="#ff7a1a" stop-opacity=".45"/><stop offset="1" stop-color="#ff5a00" stop-opacity="0"/></radialGradient>
+      <radialGradient id="ph-etin"><stop offset="0" stop-color="#fff" stop-opacity="1"/><stop offset=".3" stop-color="#fff2b0" stop-opacity=".85"/><stop offset="1" stop-color="#ffd24d" stop-opacity="0"/></radialGradient>
+      </defs><g class="g-feu"></g><g class="g-etin"></g><g class="g-etoile"></g><g class="g-boules"></g></svg><div class="voile"></div></div>`;
+    $('#scene').insertBefore(p, $('#sapin-wrap'));
+    const svg = p.querySelector('svg');
+    // on déplace les dégradés, l'étoile et les boules (avec leurs clics) dans la photo
+    const defs = $('#sapin defs'); if (defs) [...defs.children].forEach(c => svg.querySelector('defs').appendChild(c));
+    const et = $('#etoile-sapin'); if (et) svg.querySelector('.g-etoile').appendChild(et);
+    document.querySelectorAll('#sapin .boule').forEach(b => svg.querySelector('.g-boules').appendChild(b));
+    document.body.classList.add('mode-photo');
+    this.placer(true);
+  },
+  choisirSens(W, Hr){
+    const veut = W / Hr < 1.05 ? 'portrait' : 'paysage';
+    return this.img[veut] ? veut : Object.keys(this.img)[0];
+  },
+  placer(force){
+    if (!this.actif) return;
+    const sc = $('#scene'), W = sc.clientWidth || innerWidth, H = sc.clientHeight || innerHeight;
+    const hb = Math.min(H*.25, ($('#barre').offsetHeight || 56) - 6), Hr = H - hb;
+    const sens = this.choisirSens(W, Hr); if (!sens) return;
+    const d = this.DEF[sens], [iw, ih] = this.taille[sens], p = $('#photo'), cadre = p.querySelector('.cadre'), svg = p.querySelector('svg');
+    if (sens !== this.sens || force){
+      this.sens = sens;
+      cadre.querySelector('img').src = this.img[sens];
+      p.querySelector('.flou').style.backgroundImage = `url(${this.img[sens]})`;
+      const vw = 1000, vh = Math.round(1000*ih/iw); svg.setAttribute('viewBox', `0 0 ${vw} ${vh}`);
+      const k = d.r*1000/34;
+      d.pts.forEach((pt, i) => { const b = svg.querySelector(`.boule[data-jour="${i+1}"]`); if (b) b.setAttribute('transform', `translate(${(pt[0]*vw).toFixed(1)} ${(pt[1]*vh).toFixed(1)}) scale(${k.toFixed(3)})`); });
+      const et = svg.querySelector('#etoile-sapin'); if (et) et.setAttribute('transform', `translate(${(d.etoile[0]*vw).toFixed(1)} ${(d.etoile[1]*vh).toFixed(1)}) scale(${(k*.8).toFixed(3)}) translate(-300 -22)`);
+      svg.querySelector('.g-feu').innerHTML = d.feu.map((f,i) => `<ellipse class="feu${i?' b':''}" cx="${f[0]*vw}" cy="${f[1]*vh}" rx="${f[2]*vw}" ry="${f[2]*vw*1.1}" fill="url(#ph-feu)"/>`).join('');
+      // petites lumières qui s'allument sur le sapin au fil des points de la famille
+      const al = i => { const v = Math.sin(i*91.7 + 3.1)*43758.5; return v - Math.floor(v); };
+      let e = '';
+      for (let i=0;i<46;i++){ const a = d.pts[Math.floor(al(i)*24)], b2 = d.pts[Math.floor(al(i+77)*24)], t = al(i+150);
+        const x = (a[0]*(1-t) + b2[0]*t)*vw + (al(i+300)-.5)*d.r*1600, y = (a[1]*(1-t) + b2[1]*t)*vh + (al(i+400)-.5)*d.r*1600;
+        e += `<circle class="etin" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(d.r*1000*(.45+al(i+500)*.4)).toFixed(1)}" fill="url(#ph-etin)" style="--d:${(1.6+al(i+600)*2).toFixed(2)}s;--r:-${(al(i+700)*3).toFixed(2)}s"/>`; }
+      svg.querySelector('.g-etin').innerHTML = e;
+      this.etincelles(this.nbEtin);
+    }
+    // recadrage « cover » dans la zone sous la barre du haut, en gardant le sapin visible
+    const sCouv = Math.max(W/iw, Hr/ih), sCont = Math.min(W/iw, Hr/ih), s = Math.max(sCont, Math.min(sCouv, sCont*1.2)), w = iw*s, h = ih*s;
+    const cadrer = (L, plage, arbre, taille) => {
+      if (taille <= L) return (L - taille)/2;
+      const vis = L / taille; let c = (plage[0] + plage[1])/2;
+      if (plage[1] - plage[0] > vis) c = (arbre[0] + arbre[1])/2;
+      let o = L/2 - c*taille; return Math.min(0, Math.max(L - taille, o));
+    };
+    const left = cadrer(W, d.vx, d.arbre, w), top = hb + cadrer(Hr, d.vy, [d.pts[0][1], d.pts[23][1]], h);
+    Object.assign(cadre.style, {left: left+'px', top: top+'px', width: w+'px', height: h+'px'});
+    requestAnimationFrame(() => cadre.classList.add('pret'));
+  },
+  etincelles(n){
+    this.nbEtin = n;
+    if (!this.actif) return;
+    const l = document.querySelectorAll('#photo .etin'), nb = Math.round(Math.min(23, n) / 23 * l.length);
+    l.forEach((c, i) => c.classList.toggle('on', i < Math.max(4, nb)));
+  },
+  centre(){
+    const l = [...document.querySelectorAll('#photo .etin.on')]; const c = l.length ? l[Math.floor(Math.random()*l.length)] : $('#photo .cadre');
+    const r = c.getBoundingClientRect(); return [r.left + r.width/2, r.top + r.height/2];
+  }
+};
+
 function demarrer(){
   $('#titre').textContent = CFG.titreCourt || CFG.titre; $('#intro-titre').textContent = CFG.titre; $('#intro-sous').textContent = CFG.sousTitre || ''; document.title = CFG.titre;
   if (APERCU !== null || API.demo){ const a = document.createElement('div'); a.id='apercu'; a.textContent = (API.demo ? 'Démo' : 'Aperçu') + (APERCU !== null ? ' : ' + (APERCU===0 ? 'avant le 1er déc.' : APERCU + ' déc.') : ''); document.body.appendChild(a); }
