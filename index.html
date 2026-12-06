@@ -86,6 +86,17 @@ button{font-family:inherit;cursor:pointer}
 
 
 
+
+/* derniers messages à l'ouverture */
+.nv-liste{display:flex;flex-direction:column;gap:8px;margin:4px 0 12px;text-align:left;max-height:52vh;overflow:auto}
+.nv-msg{display:flex;gap:10px;align-items:flex-start;background:#fff8e6;border-radius:16px;padding:9px 11px;box-shadow:inset 0 0 0 2px #f0d79a;animation:fxHaut .45s cubic-bezier(.2,.8,.2,1) both}
+.nv-msg .av{width:46px;height:46px;font-size:20px;vertical-align:0;flex:none}
+.nv-msg div{min-width:0}
+.nv-msg b{color:#8a1424;font-size:15px}
+.nv-msg small{color:#8a7a5c;font-weight:700;margin-left:6px;font-size:12px}
+.nv-msg p{margin:2px 0 0;color:#2b2140;font-size:15px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-line}
+.nv-msg.sys{background:#2b2140;box-shadow:none}.nv-msg.sys b{color:#ffe07a}.nv-msg.sys p{color:#fff}
+.nv-msg .prive{font-size:11px;font-weight:800;color:#fff;background:#7c3aed;border-radius:999px;padding:1px 7px;margin-left:6px}
 /* dock : roue, vote du selfie, quiz en direct */
 #dock{position:fixed;left:10px;bottom:calc(var(--chat-b, 0px) + 16px);z-index:9;display:flex;flex-direction:column;gap:10px}
 #dock button{position:relative;width:54px;height:54px;border-radius:50%;border:none;font-size:27px;cursor:pointer;
@@ -1900,13 +1911,14 @@ const ANIMAUX = ['🦔','🦉','🐿️','🦊','🐻','🐰','🦌','🐧','�
 const REACTIONS = ['❤️','😂','👏','🎄','😮','🔥'];
 const Chat = {
   msgs: [], conv: null, ouvert: false, timer: null, envoi: false,
-  cleLu: 'defi-lu-' + ANNEE,
+  cleLu: 'defi-lu-' + ANNEE, luAvant: null,
   lus(){ return stock.get(this.cleLu, {}); },
   cle(m){ if (m.a === null) return 'tous'; const autre = m.de === ETAT.moi ? m.a : m.de; return 'p' + autre; },
   nonLus(){ const lu = this.lus(), n = {}; this.msgs.forEach(m => { if (m.de === ETAT.moi) return; const k = this.cle(m); if (m.id > (lu[k] || 0)) n[k] = (n[k] || 0) + 1; }); return n; },
   async charger(){
     if (!Session.jeton) return;
     try { const r = await API.appel('messages', {jeton:Session.jeton}); this.msgs = r.messages || []; } catch(e){ return; }
+    if (this.luAvant === null) this.luAvant = JSON.parse(JSON.stringify(this.lus()));
     this.afficherFil(); this.badge(); if (this.ouvert) this.afficher();
   },
   badge(){ const n = Object.values(this.nonLus()).reduce((s,v) => s+v, 0), b = $('#chat-badge'); b.textContent = n > 9 ? '9+' : n; b.classList.toggle('cache', !n); try { Pastille.maj(); } catch(e){} },
@@ -2463,6 +2475,31 @@ const Partage = {
     await this.envoyer(blob, 'Défi de l\'Avent', texte);
   }
 };
+/* À l'ouverture : les derniers messages reçus depuis la dernière visite, mis en avant */
+const Nouveaux = {
+  essais: 0,
+  montrer(){
+    if (API.demo || !Session.jeton) return;
+    if (Chat.luAvant === null || !etatCharge){ if (++this.essais < 10) setTimeout(() => this.montrer(), 700); return; }
+    if ($('#nouveaux')) return;
+    const avant = Chat.luAvant, premiere = !Object.keys(avant).length;
+    let l = Chat.msgs.filter(m => m.de !== ETAT.moi && (premiere ? m.a === null : m.id > (avant[Chat.cle(m)] || 0)));
+    if (!l.length) return;
+    l = l.slice(-6);
+    const n = l.length, plus = premiere ? 0 : Chat.msgs.filter(m => m.de !== ETAT.moi && m.id > (avant[Chat.cle(m)] || 0)).length - n;
+    const g = modale('nouveaux', `<h3>💬 ${premiere ? 'Les derniers messages' : n > 1 || plus ? 'Pendant ton absence…' : 'Un nouveau message'}</h3>
+      <p class="sous">${premiere ? 'Ce que la famille s\'est dit dernièrement' : (n + plus) + ' nouveau' + (n + plus > 1 ? 'x messages' : ' message') + ' depuis ta dernière visite'}</p>
+      <div class="nv-liste">${l.map((m, i) => { const h = new Date(m.t).toLocaleTimeString('fr-FR', {hour:'2-digit', minute:'2-digit'}), j = new Date(m.t).toLocaleDateString('fr-FR', {weekday:'short'});
+        if (m.de === -1) return `<div class="nv-msg sys" style="animation-delay:${i*.08}s"><span class="av">🎄</span><div><b>Défi de l'Avent</b><small>${j} ${h}</small><p>${esc(m.texte)}</p></div></div>`;
+        const a = Chat.joueur(m.de) || {prenom:'?'};
+        return `<div class="nv-msg" style="animation-delay:${i*.08}s">${av(a)}<div><b>${esc(a.prenom)}</b>${m.a !== null ? '<span class="prive">🔒 privé</span>' : ''}<small>${j} ${h}</small><p>${esc(m.texte.replace(RE_DUEL, ''))}</p></div></div>`; }).join('')}</div>
+      <button class="retour" id="nv-repondre">💬 Répondre</button><button class="secondaire" id="nv-ok">Continuer</button>`);
+    const dernier = l[l.length - 1], conv = dernier.de === -1 ? 'tous' : Chat.cle(dernier);
+    $('#nv-repondre').onclick = () => { g.remove(); Chat.ouvrir(conv); };
+    $('#nv-ok').onclick = () => g.remove();
+    try { Son.ping(88, .15); } catch(e){}
+  }
+};
 /* Dock : roue de Noël, vote du selfie le plus drôle, quiz en direct du dimanche */
 const parisH = () => parseInt(new Intl.DateTimeFormat('fr-FR', {hour:'numeric', hour12:false, timeZone:'Europe/Paris'}).format(new Date()), 10);
 const estDimanche = () => new Intl.DateTimeFormat('en-GB', {weekday:'short', timeZone:'Europe/Paris'}).format(new Date()) === 'Sun';
@@ -2857,7 +2894,7 @@ $('#titre').addEventListener('click', () => Webmaster.toucher());
 if (/[?&#]webmaster/.test(location.href)) setTimeout(function wm(){ if (!etatCharge) return setTimeout(wm, 800); if (Webmaster.autorise()) Webmaster.ouvrir(); }, 1200);
 /* Projecteur : à la première ouverture de la journée, on met en lumière la boule du jour */
 const Projecteur = {
-  bloque(){ return occupe || !etatCharge || ['#intro','#pere-noel','#projecteur','#selfie','#portrait','#finale:not(.cache)','#jeu:not(.cache)','#panneau:not(.cache)','#classement:not(.cache)','#modale:not(.cache)','#animaux:not(.cache)'].some(q => document.querySelector(q)); },
+  bloque(){ return occupe || !etatCharge || ['#intro','#pere-noel','#projecteur','#selfie','#portrait','#nouveaux','#finale:not(.cache)','#jeu:not(.cache)','#panneau:not(.cache)','#classement:not(.cache)','#modale:not(.cache)','#animaux:not(.cache)'].some(q => document.querySelector(q)); },
   essayer(force, n){
     n = n || 0;
     if (this.bloque()){ if (n < 20) setTimeout(() => this.essayer(force, n+1), 1500); return; }
@@ -3046,9 +3083,9 @@ function demarrer(){
     let k = 0; for (let j=1;j<=23;j++) if (ouvertes.has(j)){ const el = decoEls[j]; el.classList.remove('la'); setTimeout(()=>{ el.classList.add('la','apparait'); setTimeout(()=>el.classList.remove('apparait'),1100); }, 600 + (k++)*120); }
     setTimeout(() => pereNoel(/[?&#]perenoel/.test(location.href)), 2500);
     setTimeout(() => Projecteur.essayer(/[?&#]projecteur/.test(location.href)), 2900);
-    setTimeout(function aide(){ if (document.querySelector('#projecteur, #selfie, #portrait, #question, #roue, #vote, #quiz, #jeu:not(.cache)')) return setTimeout(aide, 1500); if (document.querySelector('#pere-noel') || document.querySelector('#finale:not(.cache)')) return; const mobile = estIOS() || /Android/i.test(navigator.userAgent) || innerWidth <= 900; if (estInstallee() || !mobile) Pastille.proposer(); else guideInstall(false); }, 7000);
+    setTimeout(function aide(){ if (document.querySelector('#projecteur, #nouveaux, #selfie, #portrait, #question, #roue, #vote, #quiz, #jeu:not(.cache)')) return setTimeout(aide, 1500); if (document.querySelector('#pere-noel') || document.querySelector('#finale:not(.cache)')) return; const mobile = estIOS() || /Android/i.test(navigator.userAgent) || innerWidth <= 900; if (estInstallee() || !mobile) Pastille.proposer(); else guideInstall(false); }, 7000);
     if (estNoel() && !stock.get('defi-finale-' + ANNEE, false)) setTimeout(lancerFinale, 1800);
-    else setTimeout(function verifSelfie(){ if (!etatCharge) return setTimeout(verifSelfie, 800); Selfies.exiger(); }, 1500);
+    else { setTimeout(() => Nouveaux.montrer(), 1100); setTimeout(function verifSelfie(){ if (!etatCharge || Chat.luAvant === null && Nouveaux.essais < 8 || $('#nouveaux') || Chat.ouvert) return setTimeout(verifSelfie, 800); Selfies.exiger(); }, 1500); }
   };
 }
 let confirmeDeco = false;
