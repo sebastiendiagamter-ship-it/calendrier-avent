@@ -640,6 +640,46 @@ J.traineaufilles = (zone, o) => {
   return () => { annule = true; if (stop) stop(); };
 };
 
+/* ---------- Cherche et trouve (sur la photo du coin du feu) ---------- */
+const OBJETS = [
+  ['🎅','le bonnet du Père Noël',.487,.084,.629,.238], ['👓','les lunettes du Père Noël',.538,.235,.6,.285], ['🧤','le gant blanc du Père Noël',.556,.436,.618,.504],
+  ['📖','le grand livre du Père Noël',.54,.45,.77,.53], ['☕','le chocolat chaud',.768,.395,.83,.515], ['📕','le petit livre rouge',.832,.485,.94,.525],
+  ['👢','les bottes du Père Noël',.583,.76,.736,.9], ['🔥','le feu de cheminée',.229,.467,.313,.688], ['🏺','le vase lumineux',.005,.59,.1,.78],
+  ['🎁','le cadeau de Lola',.174,.78,.333,1], ['🌸','le cadeau de Charlotte',.40,.80,.525,.98], ['🎀','les barrettes roses de Charlotte',.355,.565,.455,.625],
+  ['💁‍♀️','le chignon de Lola',.177,.445,.229,.5], ['📚',"l'étagère de livres",.93,0,1,.33], ['🛋️','le fauteuil en cuir',.358,.338,.444,.577]
+];
+J.cherchetrouve = (zone, o) => {
+  const src = o.famille && o.famille.paysage;
+  if (!src) return J.intrus(zone, o);
+  const liste = melange(OBJETS).slice(0, 10), duree = 90;
+  let i = 0, pts = 0, fini = false, penal = 0, debutObj = 0, stopCh = null;
+  const box = el('div', 'ct'); zone.appendChild(box);
+  box.innerHTML = '<div class="fam-attente">🔎 Préparation de la photo…</div>';
+  charger(src).then(im => {
+    if (fini) return;
+    const r = im.naturalWidth/im.naturalHeight, Wz = zone.clientWidth, Hz = zone.clientHeight - 84;
+    let h = Math.min(Hz, Wz/r), w = h*r; if (Wz < 700){ h = Math.min(Hz, 470); w = h*r; }
+    box.innerHTML = `<div class="ct-cible"><span class="ct-num"></span><b></b></div><div class="ct-defile"><div class="ct-vue" style="width:${w}px;height:${h}px"><img src="${src}" alt=""></div></div>`;
+    const def = box.querySelector('.ct-defile'), vue = box.querySelector('.ct-vue'), cible = box.querySelector('.ct-cible b'), num = box.querySelector('.ct-num');
+    def.scrollLeft = (w - def.clientWidth)/2;
+    const ch = chrono(o, s => { if (fini) return; const reste = Math.max(0, duree - s - penal); o.hud('⏱ ' + Math.ceil(reste) + ' s', '🔎 ' + i + ' / ' + liste.length); if (reste <= 0) terminer(); });
+    stopCh = () => ch.stop();
+    const montrer = () => { const [e, n] = liste[i]; cible.textContent = e + ' Trouve ' + n; num.textContent = (i+1) + ' / ' + liste.length; cible.parentElement.classList.remove('pop'); void cible.offsetWidth; cible.parentElement.classList.add('pop'); debutObj = ch.s(); };
+    const terminer = () => { if (fini) return; fini = true; ch.stop();
+      setTimeout(() => o.fin(borne(Math.round(pts), 0, 100), `${i} objet${i>1?'s':''} trouvé${i>1?'s':''} sur ${liste.length}`), 900); };
+    vue.addEventListener('click', e => {
+      if (fini) return; const b = vue.getBoundingClientRect(), fx = (e.clientX - b.left)/b.width, fy = (e.clientY - b.top)/b.height, [, , x0, y0, x1, y1] = liste[i], mx = .02, my = .035;
+      if (fx > x0 - mx && fx < x1 + mx && fy > y0 - my && fy < y1 + my){
+        const t = ch.s() - debutObj; pts += 7 + 3*Math.max(0, 1 - t/10); o.son.carillon(79); o.fx.etincelles(e.clientX, e.clientY, 18);
+        const m = el('i', 'diff-rond'); Object.assign(m.style, {left: x0*100 + '%', top: y0*100 + '%', width: (x1-x0)*100 + '%', height: (y1-y0)*100 + '%'}); vue.appendChild(m);
+        i++; if (i >= liste.length) terminer(); else montrer();
+      } else { penal += 3; o.son.refus(); const m = el('i', 'diff-rate'); m.style.left = fx*100 + '%'; m.style.top = fy*100 + '%'; vue.appendChild(m); setTimeout(() => m.remove(), 700); }
+    });
+    o.hud('⏱ ' + duree + ' s', '🔎 0 / ' + liste.length); montrer();
+  }).catch(() => { if (!fini){ box.remove(); J.intrus(zone, o); } });
+  return () => { fini = true; if (stopCh) stopCh(); };
+};
+
 J.infos = {
   flocons:   {nom:'Attrape-flocons',        ico:'❄️', regle:"Glisse le doigt pour déplacer la hotte. Attrape les flocons (+1) et les étoiles (+5), évite le charbon (−3). 40 secondes !"},
   memory:    {nom:'Memory de Noël',         ico:'🃏', regle:"Retourne les cartes deux par deux et retrouve toutes les paires, le plus vite possible et avec le moins d'erreurs."},
@@ -659,6 +699,7 @@ J.infos = {
   quelage:        {nom:'Quel âge avait-elle ?',     ico:'🎂', regle:"Une photo de Lola ou de Charlotte petite : devine l'âge qu'elle avait. L'âge exact rapporte le plus, à un an près ça rapporte encore un peu."},
   quizfilles:     {nom:'Le quiz des filles',        ico:'💬', regle:"Des questions sur Lola et Charlotte : souvenirs, bêtises, petites habitudes… 15 secondes par question, plus tu es rapide, plus ça rapporte."},
   differences:    {nom:'Les 7 différences',         ico:'🔍', regle:"Deux photos du coin du feu presque pareilles : touche les 7 différences. 2 minutes ! Chaque touche au mauvais endroit coûte 3 secondes."},
+  cherchetrouve:  {nom:'Cherche et trouve',         ico:'🔎', regle:"Sur la grande photo du coin du feu, trouve les 10 objets demandés le plus vite possible. Fais glisser la photo pour la parcourir. 90 secondes, chaque erreur coûte 3 secondes."},
   traineaufilles: {nom:'Le traîneau des filles',    ico:'🛷', regle:"Lola et Charlotte partent en traîneau ! Touche l'écran pour sauter par-dessus les sapins et ramasse les étoiles. Tiens 45 secondes !"}
 };
 window.JEUX = J;

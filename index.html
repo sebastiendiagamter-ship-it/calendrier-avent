@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@600;800&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
 <script src="config.js?v=2"></script>
-<script src="jeux.js?v=famille1"></script>
+<script src="jeux.js?v=famille2"></script>
 <style>
 :root{
   --nuit1:#050b24; --nuit2:#0d1d4f; --nuit3:#1b3a7a;
@@ -572,6 +572,15 @@ body.mode-photo #intro h1,body.mode-photo #intro p{text-shadow:0 2px 12px rgba(0
 .diff-vue img{width:100%;height:100%;display:block;pointer-events:none;-webkit-user-drag:none}
 .diff-rond{position:absolute;border:3px solid #7dff8a;border-radius:50%;box-shadow:0 0 0 2px rgba(0,0,0,.4),0 0 14px #7dff8a;animation:tape .4s;pointer-events:none}
 .diff-rate{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;border:3px solid #ff4d5e;animation:fondu .7s reverse both;pointer-events:none}
+
+.ct{width:100%;height:100%;display:flex;flex-direction:column;gap:8px;align-items:center;justify-content:center}
+.ct-cible{display:flex;align-items:center;gap:8px;max-width:94%;background:#fffdf6;color:#5a0d17;border-radius:999px;padding:8px 16px;box-shadow:0 0 0 3px var(--or),0 6px 16px rgba(0,0,0,.3)}
+.ct-cible b{font-size:clamp(15px,4.4vw,19px)}
+.ct-cible.pop{animation:tape .4s}
+.ct-num{font-size:12px;font-weight:800;opacity:.6;white-space:nowrap}
+.ct-defile{max-width:100%;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-x;border-radius:12px;box-shadow:0 0 0 3px #fff,0 0 0 5px var(--or)}
+.ct-vue{position:relative}
+.ct-vue img{width:100%;height:100%;display:block;pointer-events:none;-webkit-user-drag:none}
 </style>
 </head>
 <body>
@@ -1229,8 +1238,8 @@ function place(el,x,y,w,h,z){ el.style.left=x+'px'; el.style.top=y+'px'; el.styl
    ========================================================= */
 const PROGRAMME = {1:['flocons',1],2:['memory',1],3:['quiz',1],4:['lutins',1],5:['cadeaux',1],6:['simon',1],7:['puzzlefamille',1],8:['traineaufilles',1],
   9:['mots',1],10:['intrus',1],11:['rythme',1],12:['labyrinthe',1],13:['lolaoucharlotte',1],14:['memoryfamille',2],15:['quiz',2],16:['lutins',2],17:['differences',1],
-  18:['simon',2],19:['puzzlefamille',2],20:['traineaufilles',2],21:['quizfilles',1],22:['quelage',1],23:['rythme',2],24:['labyrinthe',2]};
-const JEUX_FAMILLE = ['puzzlefamille','traineaufilles','lolaoucharlotte','memoryfamille','differences','quizfilles','quelage'];
+  18:['simon',2],19:['puzzlefamille',2],20:['traineaufilles',2],21:['quizfilles',1],22:['cherchetrouve',1],23:['rythme',2],24:['labyrinthe',2]};
+const JEUX_FAMILLE = ['puzzlefamille','traineaufilles','lolaoucharlotte','memoryfamille','differences','quizfilles','quelage','cherchetrouve'];
 const estDore = j => new Date(ANNEE, 11, j).getDay() === 0 || j === 24;
 const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 
