@@ -2374,7 +2374,7 @@ const Partage = {
     const nomFichier = 'defi-avent.png';
     try {
       const f = blob ? new File([blob], nomFichier, {type:'image/png'}) : null;
-      if (f && navigator.canShare && navigator.canShare({files:[f]})) { await navigator.share({files:[f], title:titre, text:texte}); return; }
+      if (f && navigator.canShare && navigator.canShare({files:[f]})) { await navigator.share({files:[f]}); return; }
       if (navigator.share){ await navigator.share({title:titre, text:texte}); return; }
       await navigator.clipboard.writeText(texte); toast('Résultat copié 📋 : colle-le où tu veux !', 3500);
       if (blob){ const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nomFichier; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
