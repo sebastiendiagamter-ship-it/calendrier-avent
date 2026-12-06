@@ -80,6 +80,26 @@ button{font-family:inherit;cursor:pointer}
 .boule.aujourdhui .balance{--dur:2.2s!important}
 .boule.aujourdhui .halo{animation:halo 1.4s ease-in-out infinite}
 @keyframes halo{0%,100%{opacity:.25;transform:scale(.9)}50%{opacity:.9;transform:scale(1.25)}}
+
+/* mode webmaster */
+#webmaster{position:fixed;inset:0;z-index:46;background:linear-gradient(#0d1d4f,#1a0d26);color:#fff;display:flex;flex-direction:column;animation:fondu .3s ease both}
+#webmaster header{display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top,0px) + 12px) 14px 10px;border-bottom:2px solid rgba(244,201,93,.35)}
+#webmaster h2{flex:1;margin:0;font-family:'Mountains of Christmas',cursive;font-size:28px;color:#ffe9a8}
+#webmaster header button{border:none;border-radius:50%;width:40px;height:40px;font-size:18px;background:rgba(255,255,255,.12);color:#fff;cursor:pointer}
+#wm-corps{flex:1;overflow:auto;padding:12px 14px calc(env(safe-area-inset-bottom,0px) + 20px);max-width:760px;width:100%;margin:0 auto;box-sizing:border-box}
+#wm-corps h3{margin:16px 0 8px;font-size:15px;letter-spacing:.04em;text-transform:uppercase;color:#f4c95d}
+.wm-j{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:11px 13px;margin-bottom:8px}
+.wm-j .l1{display:flex;align-items:baseline;gap:8px}
+.wm-j .nom{font-weight:800;font-size:17px}
+.wm-j .quand{margin-left:auto;font-weight:800;font-size:14px;color:#9ff0b8}
+.wm-j .quand.vieux{color:#ffb4a8}
+.wm-j .l2{font-size:13px;opacity:.78;margin-top:3px}
+.wm-j .tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+.wm-j .tags span{font-size:12px;font-weight:700;padding:3px 8px;border-radius:20px;background:rgba(255,255,255,.1)}
+.wm-j .tags .ok{background:rgba(46,139,87,.45)}.wm-j .tags .ko{background:rgba(214,40,57,.4)}
+.wm-log{display:grid;grid-template-columns:auto auto 1fr;gap:4px 10px;font-size:13.5px;align-items:baseline}
+.wm-log .h{opacity:.65;font-variant-numeric:tabular-nums;white-space:nowrap}.wm-log .p{font-weight:800;white-space:nowrap}.wm-log .d{opacity:.8}
+.wm-vide{opacity:.6;font-size:14px}
 /* boule du jour : ondes dorées, flèche qui rebondit, boule agrandie */
 .boule .repere,.boule .fleche{display:none;pointer-events:none}
 .boule.aujourdhui .repere,.boule.aujourdhui .fleche{display:inline}
@@ -2174,6 +2194,62 @@ function splash(){
   const fin = () => { if (!s.isConnected) return; s.classList.add('fin'); setTimeout(() => s.remove(), 500); };
   s.onclick = fin; setTimeout(() => s.remove(), 3800);
 }
+/* Visites et mode webmaster (5 touches rapides sur le titre « Le Défi de l'Avent ») */
+const Visites = {
+  dernier: 0,
+  appareil(){
+    const u = navigator.userAgent;
+    const os = /iPhone/.test(u) ? 'iPhone' : /iPad/.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints > 1) ? 'iPad' : /Android/.test(u) ? 'Android' : /Macintosh/.test(u) ? 'Mac' : /Windows/.test(u) ? 'PC Windows' : 'Autre';
+    const nav = /Edg\//.test(u) ? 'Edge' : /CriOS|Chrome\//.test(u) ? 'Chrome' : /FxiOS|Firefox\//.test(u) ? 'Firefox' : /Safari\//.test(u) ? 'Safari' : '';
+    return os + (estInstallee() ? ' (appli)' : nav ? ' · ' + nav : '');
+  },
+  noter(type){
+    if (!Session.jeton || API.demo) return;
+    this.dernier = Date.now();
+    let notifs = 'non gérées'; try { if ('Notification' in window) notifs = {granted:'activées', denied:'refusées', default:'pas encore'}[Notification.permission] || Notification.permission; } catch(e){}
+    API.appel('visite', {jeton:Session.jeton, type, appareil:this.appareil(), installee:estInstallee(), notifs}).catch(() => {});
+  }
+};
+document.addEventListener('visibilitychange', () => { if (!document.hidden && Visites.dernier && Date.now() - Visites.dernier > 30*60*1000) Visites.noter('retour'); });
+const Webmaster = {
+  touches: [],
+  autorise(){ return /^sebastien\.malatier@me\.com$/i.test(String(Session.email || '').trim()) || ETAT.prenom === 'Sébastien' || (moi().prenom === 'Sébastien'); },
+  toucher(){
+    const t = Date.now(); this.touches = this.touches.filter(x => t - x < 2500); this.touches.push(t);
+    if (this.touches.length >= 5){ this.touches = []; if (this.autorise()) this.ouvrir(); }
+  },
+  quand(ms){
+    if (!ms) return 'jamais';
+    const m = Math.round((Date.now() - ms)/60000);
+    if (m < 1) return "à l'instant"; if (m < 60) return 'il y a ' + m + ' min';
+    const h = Math.round(m/60); if (h < 24) return 'il y a ' + h + ' h';
+    const j = Math.round(h/24); return 'il y a ' + j + ' jour' + (j > 1 ? 's' : '');
+  },
+  date(ms){ return new Intl.DateTimeFormat('fr-FR', {weekday:'short', day:'numeric', month:'short', hour:'2-digit', minute:'2-digit', timeZone:'Europe/Paris'}).format(new Date(ms)); },
+  async ouvrir(){
+    let w = $('#webmaster');
+    if (!w){ w = document.createElement('div'); w.id = 'webmaster';
+      w.innerHTML = `<header><h2>🛠️ Mode webmaster</h2><button id="wm-maj" aria-label="Actualiser">↻</button><button id="wm-fermer" aria-label="Fermer">✕</button></header><div id="wm-corps"><p class="wm-vide">Chargement…</p></div>`;
+      document.body.appendChild(w);
+      $('#wm-fermer').onclick = () => w.remove(); $('#wm-maj').onclick = () => this.charger(); }
+    this.charger();
+  },
+  async charger(){
+    const c = $('#wm-corps'); if (!c) return;
+    let r; try { r = await API.appel('webmaster', {jeton:Session.jeton}); } catch(e){ c.innerHTML = `<p class="wm-vide">😕 ${esc(e.message)}</p>`; return; }
+    const tag = (txt, cl) => `<span class="${cl || ''}">${esc(txt)}</span>`;
+    const js = r.joueurs.slice().sort((a,b) => (b.derniere||0) - (a.derniere||0));
+    let h = `<h3>Les joueurs</h3>` + js.map(j => {
+      const vieux = !j.derniere || Date.now() - j.derniere > 36*3600*1000;
+      return `<div class="wm-j"><div class="l1"><span class="nom">${esc(j.animal || '')} ${esc(j.prenom)}</span><span class="quand ${vieux ? 'vieux' : ''}">${this.quand(j.derniere)}</span></div>
+        <div class="l2">${j.derniere ? 'Dernière visite : ' + this.date(j.derniere) + ' · ' : ''}aujourd'hui : ${j.aujourdhui} · total : ${j.total} visite${j.total > 1 ? 's' : ''} · ${j.defis} défi${j.defis > 1 ? 's' : ''} joué${j.defis > 1 ? 's' : ''}</div>
+        <div class="tags">${j.appareil ? tag((/^(PC|Mac)/.test(j.appareil) ? '💻 ' : '📱 ') + j.appareil) : ''}${j.installee ? tag(j.installee === 'oui' ? '✅ appli installée' : '🌐 pas installée', j.installee === 'oui' ? 'ok' : 'ko') : ''}${j.notifs ? tag((j.notifs === 'activées' ? '🔔 ' : '🔕 ') + 'notifications ' + j.notifs, j.notifs === 'activées' ? 'ok' : 'ko') : ''}</div></div>`; }).join('');
+    h += `<h3>Journal des connexions</h3>` + (r.journal.length ? `<div class="wm-log">` + r.journal.map(v => `<span class="h">${this.date(v.t)}</span><span class="p">${esc(v.prenom)}</span><span class="d">${esc(v.type)}${v.appareil ? ' · ' + esc(v.appareil) : ''}</span>`).join('') + `</div>` : `<p class="wm-vide">Aucune connexion enregistrée pour l'instant.</p>`);
+    c.innerHTML = h;
+  }
+};
+$('#titre').addEventListener('click', () => Webmaster.toucher());
+if (/[?&#]webmaster/.test(location.href)) setTimeout(function wm(){ if (!etatCharge) return setTimeout(wm, 800); if (Webmaster.autorise()) Webmaster.ouvrir(); }, 1200);
 /* Projecteur : à la première ouverture de la journée, on met en lumière la boule du jour */
 const Projecteur = {
   bloque(){ return occupe || !etatCharge || ['#intro','#pere-noel','#projecteur','#finale:not(.cache)','#jeu:not(.cache)','#panneau:not(.cache)','#classement:not(.cache)','#modale:not(.cache)','#animaux:not(.cache)'].some(q => document.querySelector(q)); },
@@ -2354,7 +2430,7 @@ function demarrer(){
   };
   if (Session.jeton){ rafraichir(true); Chat.charger(); montrerFil(); }
   $('#entrer').onclick = () => {
-    Son.init(); Son.lancerMusique(0); Son.carillon(72); fxEntree();
+    Son.init(); Son.lancerMusique(0); Son.carillon(72); fxEntree(); Visites.noter('ouverture');
     $('#intro').classList.add('part'); setTimeout(()=>$('#intro').remove(), 1000);
     FX.etincelles(W/2, H/2, 40);
     setTimeout(lancerTraineau, 4000); setTimeout(chatALaFenetre, 9000);
