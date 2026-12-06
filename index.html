@@ -465,6 +465,33 @@ button{font-family:inherit;cursor:pointer}
 #animaux-grille button.pris{opacity:.25}
 #cl-animal{margin-top:6px}
 
+/* ---------- Fil de discussion toujours visible ---------- */
+:root{--chat-b:0px;--chat-d:0px}
+body.avec-fil{--chat-b:calc(152px + var(--bas))}
+@media (min-width:900px){ body.avec-fil{--chat-b:0px;--chat-d:340px} }
+#scene{bottom:var(--chat-b);right:var(--chat-d)}
+#aide{left:calc((100% - var(--chat-d))/2)}
+#toast{bottom:calc(var(--chat-b) + var(--bas) + 18%)}
+#apercu{bottom:calc(var(--chat-b) + var(--bas) + 10px);right:calc(var(--chat-d) + 10px);pointer-events:none}
+#fil{position:fixed;z-index:9;left:0;right:0;bottom:0;height:var(--chat-b);display:flex;flex-direction:column;padding:6px 10px calc(var(--bas) + 8px);
+  background:linear-gradient(rgba(10,20,55,.94),rgba(5,11,36,.98));border-top:1px solid rgba(244,201,93,.35);box-shadow:0 -10px 30px rgba(0,0,0,.35)}
+@media (min-width:900px){ #fil{left:auto;top:0;width:var(--chat-d);height:auto;padding:calc(var(--haut) + 66px) 12px 14px;border-top:none;border-left:1px solid rgba(244,201,93,.3)} }
+.fil-tete{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:800;font-size:13px;color:var(--or2);padding:0 2px 4px}
+#fil-agrandir{border:none;background:rgba(255,255,255,.1);color:#fff;font-weight:800;font-size:12px;border-radius:999px;padding:4px 10px}
+#fil-liste{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:4px;padding:2px 0 6px;cursor:pointer;-webkit-user-select:text;user-select:text}
+.fil-msg{font-size:14px;line-height:1.3;padding:3px 6px;border-radius:10px}
+.fil-msg b{color:#ffd9a0;margin-right:3px}
+.fil-msg.moi{background:rgba(214,40,57,.22)}
+.fil-msg small,.fil-sys small{opacity:.5;font-size:10.5px;margin-left:4px;white-space:nowrap}
+.fil-msg .fil-reac{margin-left:4px;font-size:12px;opacity:.85}
+.fil-sys{font-size:13px;font-weight:800;text-align:center;padding:3px 8px;border-radius:10px;background:rgba(244,201,93,.16);color:#ffe7a8}
+.fil-vide{margin:auto;opacity:.65;font-weight:700;font-size:14px;text-align:center}
+.fil-msg.nouveau,.fil-sys.nouveau{animation:fil-flash 1.6s ease}
+@keyframes fil-flash{0%{background:rgba(244,201,93,.55)}100%{}}
+.fil-saisie{display:flex;gap:8px}
+#fil-texte{flex:1;min-width:0;font:inherit;font-size:16px;font-weight:600;border:none;border-radius:999px;padding:9px 14px;background:#fff;color:#1b2a55;outline:none;-webkit-user-select:text;user-select:text}
+#fil-envoyer{flex:none;width:40px;height:40px;border:none;border-radius:50%;background:linear-gradient(135deg,#e23b4c,#a51b2b);color:#fff;font-size:17px}
+#fil-envoyer:disabled{opacity:.5}
 </style>
 </head>
 <body>
@@ -498,6 +525,11 @@ button{font-family:inherit;cursor:pointer}
   <button id="btn-son" class="rond" aria-label="Couper la musique">🔊</button>
 </header>
 <div id="aide"></div>
+<div id="fil" class="cache">
+  <div class="fil-tete"><span>🎄 La discussion de la famille</span><button id="fil-agrandir" aria-label="Ouvrir la discussion">Tout voir ⤢</button></div>
+  <div id="fil-liste"></div>
+  <div class="fil-saisie"><input id="fil-texte" maxlength="600" placeholder="Un petit mot pour tout le monde…" enterkeyhint="send"><button id="fil-envoyer" aria-label="Envoyer">➤</button></div>
+</div>
 <div id="chanson"></div>
 <div id="toast"></div>
 
@@ -1072,7 +1104,7 @@ function construireVillage(){
   b.addEventListener('click', toucherBonhomme);
 }
 function miseEnPage(){
-  W = window.innerWidth; H = window.innerHeight;
+  const sc = $('#scene'); W = sc.clientWidth || innerWidth; H = sc.clientHeight || innerHeight;
   const haut = ($('#barre').offsetHeight || 60) + 38;
   const basSapin = H * 0.80;
   let th = basSapin - haut, tw = th * 600/800;
@@ -1407,7 +1439,7 @@ const Neige = {
 const FX = {
   c:null, x:null, p:[], actif:false, dpr:1,
   init(){ this.c = $('#fx'); this.x = this.c.getContext('2d'); this.taille(); },
-  taille(){ if(!this.c) return; this.dpr = Math.min(2, window.devicePixelRatio||1); this.c.width = W*this.dpr; this.c.height = H*this.dpr; this.x.setTransform(this.dpr,0,0,this.dpr,0,0); },
+  taille(){ if(!this.c) return; this.w = innerWidth; this.h = innerHeight; this.dpr = Math.min(2, window.devicePixelRatio||1); this.c.width = this.w*this.dpr; this.c.height = this.h*this.dpr; this.x.setTransform(this.dpr,0,0,this.dpr,0,0); },
   go(){ if (!this.actif){ this.actif = true; requestAnimationFrame(()=>this.boucle()); } },
   confettis(x,y,n){
     const cols = ['#ff4d5e','#ffd24d','#4dc3ff','#7dff8a','#ff8af0','#ffffff','#f4c95d'];
@@ -1421,7 +1453,7 @@ const FX = {
     this.go();
   },
   fusee(){
-    const x = rnd(W*.15, W*.85), cible = rnd(H*.12, H*.42);
+    const W = this.w, H = this.h, x = rnd(W*.15, W*.85), cible = rnd(H*.12, H*.42);
     this.p.push({t:'f', x, y:H+10, vx:rnd(-1,1), vy:-Math.sqrt(2*.16*(H-cible)), g:.16, vie:400, age:0, col:`hsl(${Math.floor(rnd(0,360))},100%,65%)`});
     this.go();
   },
@@ -1432,7 +1464,7 @@ const FX = {
     Son.boum();
   },
   boucle(){
-    const x = this.x; x.clearRect(0,0,W,H);
+    const x = this.x; x.clearRect(0,0,this.w,this.h);
     const cur = this.p; this.p = [];
     for (const p of cur){
       p.age++; p.vx *= .985; p.vy = p.vy*.985 + p.g; p.px = p.x; p.py = p.y; p.x += p.vx; p.y += p.vy;
@@ -1445,7 +1477,7 @@ const FX = {
       this.p.push(p);
     }
     x.globalAlpha = 1;
-    if (this.p.length) requestAnimationFrame(()=>this.boucle()); else { this.actif = false; x.clearRect(0,0,W,H); }
+    if (this.p.length) requestAnimationFrame(()=>this.boucle()); else { this.actif = false; x.clearRect(0,0,this.w,this.h); }
   }
 };
 
@@ -1463,7 +1495,7 @@ const Chat = {
   async charger(){
     if (!Session.jeton) return;
     try { const r = await API.appel('messages', {jeton:Session.jeton}); this.msgs = r.messages || []; } catch(e){ return; }
-    this.badge(); if (this.ouvert) this.afficher();
+    this.afficherFil(); this.badge(); if (this.ouvert) this.afficher();
   },
   badge(){ const n = Object.values(this.nonLus()).reduce((s,v) => s+v, 0), b = $('#chat-badge'); b.textContent = n > 9 ? '9+' : n; b.classList.toggle('cache', !n); },
   marquerLu(){ const lu = this.lus(); this.msgs.forEach(m => { const k = this.cle(m); if (k === this.conv && m.id > (lu[k] || 0)) lu[k] = m.id; }); stock.set(this.cleLu, lu); this.badge(); },
@@ -1516,11 +1548,37 @@ const Chat = {
   },
   async envoyer(){
     const t = $('#chat-texte'), texte = t.value.trim(); if (!texte || this.envoi) return;
-    this.envoi = true; $('#chat-envoyer').disabled = true;
+    $('#chat-envoyer').disabled = true;
     const a = this.conv === 'tous' ? null : parseInt(this.conv.slice(1),10);
-    try { await API.appel('envoyer', {jeton:Session.jeton, a, texte}); t.value = ''; t.style.height = ''; Son.carillon(84); await this.charger(); this.afficher(true); }
-    catch(e){ toast('Message non envoyé : ' + e.message); }
-    this.envoi = false; $('#chat-envoyer').disabled = false;
+    this.envoi = false;
+    if (await this.envoyerTexte(texte, a)){ t.value = ''; t.style.height = ''; this.afficher(true); }
+    $('#chat-envoyer').disabled = false;
+  },
+  dernierVuFil: 0,
+  afficherFil(){
+    const z = $('#fil-liste'); if (!z || $('#fil').classList.contains('cache')) return;
+    const l = this.msgs.filter(m => m.a === null).slice(-40);
+    const bas = z.scrollHeight - z.scrollTop - z.clientHeight < 60;
+    if (!l.length){ z.innerHTML = '<div class="fil-vide">Personne n\'a encore écrit. Lance la discussion ! 🎄</div>'; return; }
+    const neufs = this.dernierVuFil ? l.filter(m => m.id > this.dernierVuFil && m.de !== ETAT.moi) : [];
+    z.innerHTML = l.map(m => {
+      const h = new Date(m.t).toLocaleTimeString('fr-FR', {hour:'2-digit', minute:'2-digit'}), nv = neufs.includes(m) ? ' nouveau' : '';
+      const reac = Object.entries(m.reac || {}).filter(([e,ids]) => ids.length).map(([e,ids]) => e + (ids.length > 1 ? ids.length : '')).join(' ');
+      if (m.de === -1) return `<div class="fil-sys${nv}">${esc(m.texte)}<small>${h}</small></div>`;
+      const a = this.joueur(m.de) || {prenom:'?'};
+      return `<div class="fil-msg${m.de === ETAT.moi ? ' moi' : ''}${nv}">${a.animal || ''} <b>${esc(a.prenom)}</b>${esc(m.texte)}<small>${h}</small>${reac ? `<span class="fil-reac">${reac}</span>` : ''}</div>`;
+    }).join('');
+    if (bas || !this.dernierVuFil || neufs.length) z.scrollTop = z.scrollHeight;
+    if (neufs.length && !occupe) Son.ping(91, .12);
+    this.dernierVuFil = l[l.length-1].id;
+    const lu = this.lus(); lu.tous = Math.max(lu.tous || 0, this.dernierVuFil); stock.set(this.cleLu, lu); this.badge();
+  },
+  async envoyerTexte(texte, a){
+    texte = (texte || '').trim(); if (!texte || this.envoi) return false;
+    this.envoi = true;
+    try { await API.appel('envoyer', {jeton:Session.jeton, a, texte}); Son.carillon(84); await this.charger(); return true; }
+    catch(e){ toast('Message non envoyé : ' + e.message); return false; }
+    finally { this.envoi = false; }
   },
   dernierPublic(){ const l = this.msgs.filter(m => m.a === null && m.de >= 0 && m.de !== ETAT.moi); return l.length ? l[Math.max(0, l.length - 1 - Math.floor(Math.random()*Math.min(5, l.length)))] : null; }
 };
@@ -1565,6 +1623,10 @@ function fermerFinale(){ finaleT.forEach(t => clearTimeout(t)); finaleT = []; $(
 /* =========================================================
    DÉMARRAGE + CONNEXION
    ========================================================= */
+function montrerFil(){
+  if (!Session.jeton || !$('#fil').classList.contains('cache')) return;
+  $('#fil').classList.remove('cache'); document.body.classList.add('avec-fil'); miseEnPage(); Chat.afficherFil();
+}
 function etapeConnexion(n){
   $('#cx-1').classList.toggle('cache', n !== 1); $('#cx-2').classList.toggle('cache', n !== 2);
   $('#entrer').classList.toggle('cache', n !== 3); $('#intro-bonjour').classList.toggle('cache', n !== 3);
@@ -1574,7 +1636,7 @@ function demarrer(){
   $('#titre').textContent = CFG.titreCourt || CFG.titre; $('#intro-titre').textContent = CFG.titre; $('#intro-sous').textContent = CFG.sousTitre || ''; document.title = CFG.titre;
   if (APERCU !== null || API.demo){ const a = document.createElement('div'); a.id='apercu'; a.textContent = (API.demo ? 'Démo' : 'Aperçu') + (APERCU !== null ? ' : ' + (APERCU===0 ? 'avant le 1er déc.' : APERCU + ' déc.') : ''); document.body.appendChild(a); }
   construireSapin(); construireVillage(); majBoutonSon();
-  W = innerWidth; H = innerHeight; ciel(); Neige.init(); FX.init(); miseEnPage(); majEtats();
+  W = $('#scene').clientWidth || innerWidth; H = $('#scene').clientHeight || innerHeight; ciel(); Neige.init(); FX.init(); miseEnPage(); majEtats();
   addEventListener('resize', () => { miseEnPage(); });
   setInterval(() => { majEtats(); }, 60000);
   setInterval(() => { if (!document.hidden && !occupe) rafraichir(true); }, 90000);
@@ -1591,7 +1653,12 @@ function demarrer(){
   const em = $('.chat-emojis'); em.innerHTML = em.textContent.trim().split(/\s+/).map(e => `<button>${e}</button>`).join('');
   em.querySelectorAll('button').forEach(b => b.onclick = () => { ta.value += b.textContent; ta.focus(); });
   $('#cl-animal').onclick = () => { $('#classement').classList.add('cache'); ouvrirAnimaux(); };
-  setInterval(() => { if (!document.hidden && !Chat.ouvert && Session.jeton) Chat.charger(); }, 45000); $('#cl-fermer').onclick = () => $('#classement').classList.add('cache');
+  setInterval(() => { if (!document.hidden && !Chat.ouvert && Session.jeton) Chat.charger(); }, 15000);
+  $('#fil-agrandir').onclick = () => { Son.init(); Chat.ouvrir('tous'); };
+  $('#fil-liste').onclick = e => { if (window.getSelection && String(getSelection())) return; Son.init(); Chat.ouvrir('tous'); };
+  const ft = $('#fil-texte'), fe = $('#fil-envoyer');
+  const envoyerFil = async () => { if (!ft.value.trim()) return; fe.disabled = true; if (await Chat.envoyerTexte(ft.value, null)) ft.value = ''; fe.disabled = false; };
+  fe.onclick = envoyerFil; ft.onkeydown = e => { if (e.key === 'Enter'){ e.preventDefault(); envoyerFil(); } }; $('#cl-fermer').onclick = () => $('#classement').classList.add('cache');
   $('#cl-deco').onclick = () => { if (confirmeDeco){ deconnecter(); } else { confirmeDeco = true; $('#cl-deco').textContent = 'Touche encore pour te déconnecter'; } };
   $('#p-fermer').onclick = fermerPanneau; $('#panneau .voile').onclick = fermerPanneau; $('#classement .voile').onclick = () => $('#classement').classList.add('cache');
   $('#p-entrainer').onclick = () => lancerPartie(jourPanneau, false);
@@ -1614,11 +1681,11 @@ function demarrer(){
   $('#cx-retour').onclick = () => etapeConnexion(1);
   $('#cx-valider').onclick = async () => {
     const b = $('#cx-valider'); b.disabled = true;
-    try { const r = await API.appel('connexion', {email:Session.email, code:$('#cx-code').value}); Session.jeton = r.jeton; Session.prenom = r.prenom; stock.set(CLE_SESSION, Session); etapeConnexion(3); Son.init(); Son.carillon(79); rafraichir(true); Chat.charger(); }
+    try { const r = await API.appel('connexion', {email:Session.email, code:$('#cx-code').value}); Session.jeton = r.jeton; Session.prenom = r.prenom; stock.set(CLE_SESSION, Session); etapeConnexion(3); Son.init(); Son.carillon(79); rafraichir(true); Chat.charger(); montrerFil(); }
     catch(e){ toast(e.message, 4000); }
     b.disabled = false;
   };
-  if (Session.jeton){ rafraichir(true); Chat.charger(); }
+  if (Session.jeton){ rafraichir(true); Chat.charger(); montrerFil(); }
   $('#entrer').onclick = () => {
     Son.init(); Son.lancerMusique(0); Son.carillon(72);
     $('#intro').classList.add('part'); setTimeout(()=>$('#intro').remove(), 1000);
