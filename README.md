@@ -1,6 +1,6 @@
-# Le Village de Noël — calendrier de l'Avent
+# La Forêt enchantée — calendrier de l'Avent
 
-Calendrier de l'Avent animé et en musique : 24 boules sur un sapin, une photo et un message par jour, un village qui grandit à chaque case ouverte, et un grand final le 25 décembre.
+Calendrier de l'Avent animé et en musique : 24 boules sur un sapin, une photo et un message par jour, une forêt qui se peuple à chaque case ouverte, et un grand final le 25 décembre.
 
 **Lien à partager :** https://sebastiendiagamter-ship-it.github.io/calendrier-avent/
 

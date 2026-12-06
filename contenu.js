@@ -21,12 +21,12 @@
 
 window.CALENDRIER = {
   annee: 2026,
-  titre: "Le Village de Noël",
+  titre: "La Forêt enchantée",
   sousTitre: "Le calendrier de l'Avent de la famille Malatier",
   signature: "Avec tout mon amour, Sébastien",
 
   jours: [
-    { jour: 1,  photo: "photos/jour01.jpg", message: "Le compte à rebours est lancé ! Chaque jour, une boule du sapin cache une photo et un petit mot.\nRegardez bien le village : il va grandir avec vous jusqu'à Noël." },
+    { jour: 1,  photo: "photos/jour01.jpg", message: "Le compte à rebours est lancé ! Chaque jour, une boule du sapin cache une photo et un petit mot.\nRegardez bien la forêt : chaque jour, un nouvel habitant arrive jusqu'à Noël." },
     { jour: 2,  photo: "photos/jour02.jpg", message: "Il paraît que les plus beaux souvenirs se fabriquent sans faire exprès. Cette photo en est la preuve." },
     { jour: 3,  photo: "photos/jour03.jpg", message: "Défi du jour : un câlin collectif avant d'aller dormir.\nLes grands-parents, on compte sur vous… à distance ou en vrai !" },
     { jour: 4,  photo: "photos/jour04.jpg", message: "Ce soir, on choisit ensemble LA chanson de Noël qui tournera en boucle à la maison. Le perdant fait la vaisselle." },
@@ -34,7 +34,7 @@ window.CALENDRIER = {
     { jour: 6,  photo: "photos/jour06.jpg", message: "Petit rappel du jour : vous êtes ce que j'ai de plus précieux. Voilà, c'est dit." },
     { jour: 7,  photo: "photos/jour07.jpg", message: "Défi du jour : écrire une petite carte à quelqu'un qu'on aime. Même trois mots, ça compte." },
     { jour: 8,  photo: "photos/jour08.jpg", message: "Aujourd'hui, on prend le temps : un chocolat chaud, une couverture, et chacun raconte son plus beau Noël." },
-    { jour: 9,  photo: "photos/jour09.jpg", message: "Le village se remplit, le sapin brille… et cette photo me fait sourire à chaque fois." },
+    { jour: 9,  photo: "photos/jour09.jpg", message: "La forêt se remplit, le sapin brille… et cette photo me fait sourire à chaque fois." },
     { jour: 10, photo: "photos/jour10.jpg", message: "Défi du jour : une soirée sans écran (sauf pour ouvrir ce calendrier, évidemment)." },
     { jour: 11, photo: "photos/jour11.jpg", message: "Merci aux grands-parents pour tous les Noëls d'avant, ceux qui nous ont appris à les aimer autant." },
     { jour: 12, photo: "photos/jour12.jpg", message: "La moitié du chemin ! Encore douze boules à ouvrir. Patience… le meilleur est à venir." },

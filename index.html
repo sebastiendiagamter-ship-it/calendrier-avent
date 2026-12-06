@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>Le Village de Noël</title>
+<title>La Forêt enchantée</title>
 <meta name="theme-color" content="#0a1433">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Village de Noël">
+<meta name="apple-mobile-web-app-title" content="Forêt enchantée">
 <link rel="apple-touch-icon" href="icone-180.png">
 <link rel="icon" type="image/png" href="icone-192.png">
 <link rel="manifest" href="manifest.json">
@@ -46,6 +46,16 @@ button{font-family:inherit;cursor:pointer}
 @keyframes filante{0%{opacity:0;transform:translate(0,0) rotate(var(--a))}10%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(var(--a))}}
 
 #colline,#sol{position:absolute;left:0;width:100%;pointer-events:none}
+#foret{position:absolute;inset:0;pointer-events:none}
+#foret svg{display:block}
+#aurore{position:absolute;left:-25%;right:-25%;top:0;height:48%;pointer-events:none;opacity:.5;filter:blur(30px);
+  background:radial-gradient(38% 55% at 28% 34%,rgba(80,255,180,.55),transparent 70%),radial-gradient(34% 50% at 68% 22%,rgba(110,200,255,.45),transparent 70%),radial-gradient(28% 45% at 52% 42%,rgba(170,120,255,.32),transparent 70%);
+  animation:aurore 14s ease-in-out infinite alternate}
+@keyframes aurore{from{transform:translateX(-5%) skewX(-8deg);opacity:.35}to{transform:translateX(5%) skewX(8deg);opacity:.6}}
+.deco .luciole{animation:luciole 3s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes luciole{0%,100%{opacity:.25;transform:translate(0,0)}50%{opacity:1;transform:translate(2px,-4px)}}
+.deco .pupille{animation:regard 5s ease-in-out infinite}
+@keyframes regard{0%,40%,100%{transform:translateX(0)}50%,70%{transform:translateX(1.4px)}}
 #sapin-wrap{position:absolute;z-index:3}
 #sapin{width:100%;height:100%;overflow:visible;display:block}
 #village{position:absolute;inset:0;z-index:4;pointer-events:none}
@@ -247,6 +257,7 @@ button{font-family:inherit;cursor:pointer}
 
 <div id="scene">
   <div id="ciel"></div>
+  <div id="aurore"></div>
   <div id="lune"></div>
   <div id="traineau" aria-label="Le traîneau du Père Noël"></div>
   <svg id="colline" preserveAspectRatio="none" viewBox="0 0 1000 300">
@@ -254,6 +265,7 @@ button{font-family:inherit;cursor:pointer}
     <path d="M0 120 Q160 40 330 95 T640 70 T1000 110 V300 H0Z" fill="url(#g-colline)" opacity=".55"/>
     <path d="M0 170 Q250 70 500 120 T1000 150 V300 H0Z" fill="url(#g-colline)" opacity=".9"/>
   </svg>
+  <div id="foret"></div>
   <div id="sapin-wrap"><svg id="sapin" viewBox="0 -40 600 800" aria-label="Sapin de l'Avent"></svg></div>
   <svg id="sol" preserveAspectRatio="none" viewBox="0 0 1000 300">
     <defs><linearGradient id="g-sol" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#e4eefc"/><stop offset="1" stop-color="#b9cdec"/></linearGradient></defs>
@@ -264,7 +276,7 @@ button{font-family:inherit;cursor:pointer}
 </div>
 
 <header id="barre">
-  <div class="titre" id="titre">Le Village de Noël</div>
+  <div class="titre" id="titre">La Forêt enchantée</div>
   <div id="compteur">…</div>
   <button id="btn-finale" class="rond cache" aria-label="Le grand final">🎆</button>
   <button id="btn-son" class="rond" aria-label="Couper la musique">🔊</button>
@@ -284,7 +296,7 @@ button{font-family:inherit;cursor:pointer}
     <div class="cadre" id="cadre"></div>
     <p class="message" id="message"></p>
     <p class="signature" id="signature"></p>
-    <button class="retour" id="retour">Retour au village ✨</button>
+    <button class="retour" id="retour">Retour à la forêt ✨</button>
   </div>
 </div>
 
@@ -297,9 +309,9 @@ button{font-family:inherit;cursor:pointer}
 <div id="intro">
   <div>
     <div class="intro-etoile">★</div>
-    <h1 id="intro-titre">Le Village de Noël</h1>
+    <h1 id="intro-titre">La Forêt enchantée</h1>
     <p id="intro-sous"></p>
-    <button id="entrer">Entrer dans le village</button>
+    <button id="entrer">Entrer dans la forêt</button>
     <p class="intro-son">🔊 Monte le son pour la musique</p>
   </div>
 </div>
@@ -309,7 +321,7 @@ button{font-family:inherit;cursor:pointer}
 <script>
 (function(){
 "use strict";
-const CFG = window.CALENDRIER || {annee:2026,titre:"Le Village de Noël",sousTitre:"",signature:"",jours:[]};
+const CFG = window.CALENDRIER || {annee:2026,titre:"La Forêt enchantée",sousTitre:"",signature:"",jours:[]};
 const ANNEE = CFG.annee || 2026;
 const $ = s => document.querySelector(s);
 const rnd = (a,b) => a + Math.random()*(b-a);
@@ -462,7 +474,7 @@ function majBoutonSon(){ const b=$('#btn-son'); b.textContent = Son.actif ? '�
    DESSINS (SVG) du village
    ========================================================= */
 const fen = (x,y,w,h,chat) => `<rect class="fen" x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="#ffd56b"/>` +
-  (chat ? `<g class="chat"><circle cx="${x+w/2}" cy="${y+h-4}" r="4.6" fill="#1d1d2b"/><path d="M${x+w/2-4.6} ${y+h-6} l1 -5.5 l3.2 3.4Z M${x+w/2+4.6} ${y+h-6} l-1 -5.5 l-3.2 3.4Z" fill="#1d1d2b"/><circle cx="${x+w/2-1.7}" cy="${y+h-4.8}" r="1" fill="#ffe66b"/><circle cx="${x+w/2+1.7}" cy="${y+h-4.8}" r="1" fill="#ffe66b"/></g>` : '') +
+  (chat ? `<g class="chat"><circle cx="${x+w/2}" cy="${y+h-5}" r="5.2" fill="#6b4a33"/><path d="M${x+w/2-5} ${y+h-8} l1.5 -3.5 l2 2.5Z M${x+w/2+5} ${y+h-8} l-1.5 -3.5 l-2 2.5Z" fill="#6b4a33"/><circle cx="${x+w/2-2.1}" cy="${y+h-5.6}" r="2" fill="#ffe66b"/><circle cx="${x+w/2+2.1}" cy="${y+h-5.6}" r="2" fill="#ffe66b"/><circle cx="${x+w/2-2.1}" cy="${y+h-5.6}" r=".8" fill="#222"/><circle cx="${x+w/2+2.1}" cy="${y+h-5.6}" r=".8" fill="#222"/><path d="M${x+w/2-.9} ${y+h-3.8}l.9 1.6.9-1.6Z" fill="#f08a24"/></g>` : '') +
   `<path d="M${x+w/2} ${y}v${h}M${x} ${y+h/2}h${w}" stroke="rgba(110,60,20,.55)" stroke-width="1.6"/>`;
 const neigeBas = (w,y) => `<path d="M-2 ${y} Q${w/2} ${y-9} ${w+2} ${y} L${w+2} ${y+4} L-2 ${y+4}Z" fill="#fff"/>`;
 const fumee = (x,y) => `<g class="fumee"><circle cx="${x}" cy="${y}" r="5"/><circle cx="${x}" cy="${y}" r="6"/><circle cx="${x}" cy="${y}" r="7"/></g>`;
@@ -573,23 +585,120 @@ const D = {
     <circle cx="30" cy="40" r="2" fill="#fff8d0"/><circle cx="16" cy="44" r="1.5" fill="#fff8d0" opacity=".7"/><circle cx="4" cy="38" r="1.2" fill="#fff8d0" opacity=".5"/><circle cx="40" cy="48" r="1.4" fill="#fff8d0" opacity=".8"/></svg>`
 };
 
+
+const pinSVG = (decor) => `<svg viewBox="0 0 100 140"><rect x="45" y="116" width="10" height="22" fill="#5b3a22"/>
+  <path d="M50 4L80 52H20Z" fill="#1f6640"/><path d="M50 30L88 88H12Z" fill="#185535"/><path d="M50 62L96 124H4Z" fill="#12462a"/>
+  <path d="M50 4L61 22Q55 27 50 22Q45 27 39 22Z" fill="#fff"/><path d="M20 52q10-7 20 0t20 0t20 0" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <path d="M12 88q13-8 26 0t25 0t25 0" stroke="#fff" stroke-width="4.5" fill="none" stroke-linecap="round"/><path d="M4 124q15-8 30 0t31 0t31 0" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/>
+  ${decor||''}${neigeBas(100,137)}</svg>`;
+Object.assign(D, {
+  sapinNeige: pinSVG(),
+  sapinDecore: pinSVG(`<circle class="lum" cx="40" cy="44" r="3.5" fill="#ff4d5e" style="--d:1.4s"/><circle class="lum" cx="58" cy="40" r="3.5" fill="#ffd24d" style="--d:1.9s"/>
+    <circle class="lum" cx="32" cy="78" r="3.5" fill="#4dc3ff" style="--d:1.6s"/><circle class="lum" cx="52" cy="72" r="3.5" fill="#ff8af0" style="--d:2.1s"/><circle class="lum" cx="70" cy="80" r="3.5" fill="#7dff8a" style="--d:1.3s"/>
+    <circle class="lum" cx="24" cy="114" r="3.5" fill="#ffd24d" style="--d:1.8s"/><circle class="lum" cx="46" cy="106" r="3.5" fill="#ff4d5e" style="--d:1.5s"/><circle class="lum" cx="66" cy="110" r="3.5" fill="#4dc3ff" style="--d:2.2s"/><circle class="lum" cx="82" cy="116" r="3.5" fill="#ff8af0" style="--d:1.7s"/>
+    <path d="M50 -9l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.1 5.9-.8Z" fill="#f4c95d"/>`),
+  maisonChampignon: `<svg viewBox="0 0 100 120">${fumee(76,4)}<rect x="72" y="16" width="7" height="14" fill="#7a4a2a"/>
+    <path d="M30 118Q27 72 38 60H62Q73 72 70 118Z" fill="#f3e6cf"/><path d="M60 62Q70 74 68 118H62Q64 80 56 62Z" fill="#e2d2b4"/>
+    <path d="M5 64Q8 16 50 13Q92 16 95 64Q50 76 5 64Z" fill="#d62839"/><path d="M60 16Q90 24 94 62Q86 66 76 67Q86 40 60 16Z" fill="#a51b2b"/>
+    <circle cx="28" cy="44" r="6" fill="#fff"/><circle cx="54" cy="34" r="5" fill="#fff"/><circle cx="74" cy="48" r="5.5" fill="#fff"/><circle cx="42" cy="56" r="4" fill="#fff"/><circle cx="16" cy="58" r="3" fill="#fff"/>
+    <path d="M22 30Q50 4 78 30Q64 23 50 25Q36 22 22 30Z" fill="#fff"/>
+    <circle class="fen" cx="50" cy="82" r="8" fill="#ffd56b"/><g transform="translate(-9 -1)">${''}</g>
+    <path d="M42 118v-16a8 8 0 0 1 16 0v16Z" fill="#7a4a2a"/><circle cx="55" cy="110" r="1.3" fill="#f4d27a"/>
+    <rect class="fen" x="33" y="92" width="7" height="9" rx="3.5" fill="#ffd56b"/>${neigeBas(100,117)}</svg>`,
+  souche: `<svg viewBox="0 0 100 112">${fumee(72,6)}<rect x="68" y="14" width="7" height="24" fill="#3d2a1c"/>
+    <path d="M10 110Q18 104 20 40Q50 30 80 40Q82 104 90 110Z" fill="#7a4e2c"/><path d="M30 46v58M44 44v62M62 44v60M74 46v54" stroke="#5e3b20" stroke-width="2.5"/>
+    <ellipse cx="50" cy="40" rx="30" ry="9" fill="#c49a6c"/><ellipse cx="50" cy="40" rx="20" ry="6" fill="none" stroke="#a17a50" stroke-width="1.5"/><ellipse cx="50" cy="40" rx="10" ry="3" fill="none" stroke="#a17a50" stroke-width="1.5"/>
+    <path d="M18 38Q50 22 82 38Q72 34 64 38Q50 30 38 36Q28 32 18 38Z" fill="#fff"/>
+    ${fen(26,58,16,16,true)}<path d="M50 110v-22a10 10 0 0 1 20 0v22Z" fill="#4a2e18"/><circle cx="66" cy="100" r="1.5" fill="#f4d27a"/>
+    <path d="M4 110q10-6 18-2M96 110q-10-6-18-2" stroke="#7a4e2c" stroke-width="5" fill="none" stroke-linecap="round"/>${neigeBas(100,109)}</svg>`,
+  bouleau: `<svg viewBox="0 0 100 140"><path d="M45 138L46 20Q50 0 54 20L55 138Z" fill="#f2f0ea"/>
+    <path d="M46 40h4M50 60h5M46 82h5M50 104h4M47 122h5M48 28h3" stroke="#2b2b2b" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M50 46Q30 38 16 24M50 66Q72 54 86 40M50 88Q28 80 12 70M52 30Q64 20 72 10" stroke="#e8e4da" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <path d="M16 24q4-3 8 0M86 40q-4-3-8 0M12 70q4-3 8 0" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+    <g><path d="M18 26v8M84 42v8M14 72v8M70 12v8" stroke="#555" stroke-width="1"/>
+    <circle class="halo-lampe" cx="18" cy="39" r="9" fill="#ffd56b" opacity=".35"/><rect x="15" y="34" width="6" height="9" rx="1.5" fill="#ffd56b" stroke="#26344d" stroke-width="1.2"/>
+    <circle class="halo-lampe" cx="84" cy="55" r="9" fill="#ffd56b" opacity=".35"/><rect x="81" y="50" width="6" height="9" rx="1.5" fill="#ffd56b" stroke="#26344d" stroke-width="1.2"/>
+    <circle class="halo-lampe" cx="14" cy="85" r="9" fill="#ffd56b" opacity=".35"/><rect x="11" y="80" width="6" height="9" rx="1.5" fill="#ffd56b" stroke="#26344d" stroke-width="1.2"/>
+    <circle class="halo-lampe" cx="70" cy="25" r="9" fill="#ffd56b" opacity=".35"/><rect x="67" y="20" width="6" height="9" rx="1.5" fill="#ffd56b" stroke="#26344d" stroke-width="1.2"/></g>${neigeBas(100,137)}</svg>`,
+  cabaneArbre: `<svg viewBox="0 0 100 150"><path d="M40 148L44 76H56L60 148Z" fill="#6b4226"/><path d="M44 100L30 86M56 112L70 98" stroke="#6b4226" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="24" cy="84" r="11" fill="#1f6640"/><circle cx="76" cy="96" r="11" fill="#1f6640"/><path d="M15 80q9-6 18 0M67 92q9-6 18 0" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <rect x="18" y="74" width="64" height="6" fill="#5b3a22"/><path d="M22 80v6M78 80v6" stroke="#5b3a22" stroke-width="3"/>
+    <rect x="26" y="44" width="48" height="30" fill="#9a6332"/><path d="M26 52h48M26 60h48M26 68h48" stroke="#7d4f27" stroke-width="1.5"/>
+    <path d="M18 46L50 18L82 46Z" fill="#4a2c17"/><path d="M18 46L50 18L82 46" fill="none" stroke="#fff" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    ${fen(32,50,14,13,true)}<rect x="54" y="52" width="13" height="22" rx="2" fill="#4a2e18"/>
+    <path d="M62 80v66M70 80v66M62 92h8M62 104h8M62 116h8M62 128h8M62 140h8" stroke="#a87b4f" stroke-width="2.2"/>${neigeBas(100,147)}</svg>`,
+  arbreCreux: `<svg viewBox="0 0 100 140"><path d="M26 138Q38 100 36 62Q30 42 16 26L24 20Q40 36 45 50Q50 28 45 6L55 6Q52 30 56 50Q62 34 78 20L85 27Q66 42 64 62Q62 100 76 138Z" fill="#5b3a22"/>
+    <path d="M40 70Q44 100 40 130M60 72Q56 104 62 130" stroke="#4a2e18" stroke-width="2" fill="none"/>
+    <path d="M16 26l8-6M45 6h10M78 20l7 7" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M36 60q14-6 28 0" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <ellipse cx="50" cy="96" rx="11" ry="15" fill="#2a1a10"/><ellipse class="fen" cx="50" cy="97" rx="8.5" ry="12" fill="#ffd56b"/>
+    <g class="chat"><circle cx="50" cy="102" r="6" fill="#6b4a33"/><path d="M44 99l2-5 2.5 3ZM56 99l-2-5-2.5 3Z" fill="#6b4a33"/><circle cx="47.6" cy="101.4" r="2.2" fill="#ffe66b"/><circle cx="52.4" cy="101.4" r="2.2" fill="#ffe66b"/><circle cx="47.6" cy="101.4" r=".9" fill="#222"/><circle cx="52.4" cy="101.4" r=".9" fill="#222"/></g>
+    ${neigeBas(100,137)}</svg>`,
+  grandChene: `<svg viewBox="0 0 130 140"><path d="M54 138Q60 110 58 84L46 70L52 66L62 78L66 60L72 62L70 80L84 68L88 72L72 88Q70 112 78 138Z" fill="#5b3a22"/>
+    <circle cx="40" cy="52" r="24" fill="#1d4a35"/><circle cx="90" cy="52" r="24" fill="#1d4a35"/><circle cx="65" cy="34" r="30" fill="#24583f"/><circle cx="64" cy="62" r="22" fill="#1f5038"/><circle cx="22" cy="66" r="14" fill="#1d4a35"/><circle cx="108" cy="66" r="14" fill="#1d4a35"/>
+    <path d="M38 12Q65 -4 92 12Q80 8 65 10Q50 6 38 12Z" fill="#fff"/><path d="M18 34q10-8 22-4M92 30q12-4 22 4" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/>
+    ${[[30,40,'#ff4d5e'],[52,26,'#ffd24d'],[78,22,'#4dc3ff'],[98,44,'#7dff8a'],[44,62,'#ff8af0'],[70,50,'#ffd24d'],[90,66,'#ff4d5e'],[22,64,'#4dc3ff'],[110,62,'#ffd24d'],[60,70,'#7dff8a'],[36,48,'#ffd24d'],[84,38,'#ff8af0']].map(([x,y,c],i)=>`<circle class="lum" cx="${x}" cy="${y}" r="3.2" fill="${c}" style="--d:${(1.2+i%5*.25).toFixed(2)}s"/>`).join('')}
+    ${neigeBas(130,137)}</svg>`,
+  herisson: `<svg viewBox="0 0 60 60"><path d="M8 54L9 44L4 40L11 36L8 28L16 27L15 19L23 22L25 14L31 20L36 13L39 21L46 18L45 26L52 28L48 34L54 40L47 44L48 54Z" fill="#6b4a33"/>
+    <path d="M14 44l6-6M22 40l5-7M30 38l4-8M38 40l3-7" stroke="#4e3524" stroke-width="2" stroke-linecap="round"/>
+    <path d="M42 38Q55 40 58 50Q52 56 42 54Z" fill="#e9c9a0"/><circle cx="58" cy="50" r="2.6" fill="#1d1d2b"/><circle cx="49" cy="44" r="1.6" fill="#1d1d2b"/><circle cx="48" cy="49" r="2" fill="#f4a3a3" opacity=".7"/>
+    <path d="M18 24Q26 4 42 16Q32 14 30 22Z" fill="#d62839"/><path d="M16 24Q28 18 42 18" stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none"/><circle cx="42" cy="15" r="3.5" fill="#fff"/>
+    <ellipse cx="20" cy="56" rx="5" ry="2.5" fill="#4e3524"/><ellipse cx="42" cy="56" rx="5" ry="2.5" fill="#4e3524"/></svg>`,
+  ecureuil: `<svg viewBox="0 0 60 60"><path d="M22 54Q2 50 5 28Q8 8 26 12Q15 20 19 31Q24 42 22 54Z" fill="#c8662c"/><path d="M14 22Q10 30 14 38" stroke="#e08a4a" stroke-width="3" fill="none"/>
+    <ellipse cx="34" cy="44" rx="10" ry="12" fill="#d9783a"/><ellipse cx="36" cy="46" rx="5.5" ry="8" fill="#f3d2ad"/>
+    <circle cx="38" cy="27" r="8.5" fill="#d9783a"/><path d="M33 21l-1-8 6 6ZM42 20l2-7 3 7Z" fill="#d9783a"/><circle cx="41" cy="26" r="1.5" fill="#1d1d2b"/><circle cx="46" cy="29" r="1.4" fill="#3b2a20"/>
+    <path d="M42 40q6 2 10-4" stroke="#d9783a" stroke-width="4" stroke-linecap="round" fill="none"/>
+    <path d="M50 35Q56 44 60 40" stroke="#2e8b57" stroke-width="1.5" fill="none"/><circle class="lum" cx="54" cy="40" r="2" fill="#ff4d5e" style="--d:1.3s"/><circle class="lum" cx="58" cy="41" r="2" fill="#ffd24d" style="--d:1.8s"/>
+    <ellipse cx="30" cy="56" rx="5" ry="2.5" fill="#c8662c"/><ellipse cx="40" cy="56" rx="5" ry="2.5" fill="#c8662c"/></svg>`,
+  hibou: `<svg viewBox="0 0 60 70"><path d="M2 62Q30 56 58 62" stroke="#6b4226" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M6 59q10-4 20-2M36 57q10 0 18 3" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <ellipse cx="30" cy="38" rx="15" ry="19" fill="#8a6a4a"/><ellipse cx="30" cy="44" rx="9.5" ry="12" fill="#d9c3a0"/>
+    <path d="M25 40l2 2 2-2M31 40l2 2 2-2M28 46l2 2 2-2M25 51l2 2 2-2M31 51l2 2 2-2" stroke="#a88a66" stroke-width="1.2" fill="none"/>
+    <path d="M16 24l3-10 6 8ZM44 24l-3-10-6 8Z" fill="#8a6a4a"/>
+    <circle cx="24" cy="29" r="6.5" fill="#fff"/><circle cx="36" cy="29" r="6.5" fill="#fff"/><circle cx="24" cy="29" r="4.2" fill="#f4a62a"/><circle cx="36" cy="29" r="4.2" fill="#f4a62a"/>
+    <circle class="pupille" cx="24" cy="29" r="2.4" fill="#1d1d2b"/><circle class="pupille" cx="36" cy="29" r="2.4" fill="#1d1d2b"/><path d="M28 34l2 4 2-4Z" fill="#e08a24"/>
+    <path d="M24 57v4M28 57v4M32 57v4M36 57v4" stroke="#e08a24" stroke-width="2" stroke-linecap="round"/></svg>`,
+  lucioles: `<svg viewBox="0 0 60 60">${[[14,20],[30,10],[46,22],[22,38],[40,40],[30,28],[50,48],[10,48]].map(([x,y],i)=>`<g class="luciole" style="animation-delay:-${(i*.4).toFixed(1)}s"><circle cx="${x}" cy="${y}" r="7" fill="#d8ff7a" opacity=".3"/><circle cx="${x}" cy="${y}" r="2.2" fill="#f6ffb0"/></g>`).join('')}</svg>`,
+  champignons: `<svg viewBox="0 0 60 60"><rect x="14" y="38" width="7" height="18" rx="3" fill="#f3e6cf"/><path d="M4 40Q6 24 17 24Q28 24 30 40Z" fill="#d62839"/><circle cx="12" cy="32" r="2.4" fill="#fff"/><circle cx="21" cy="30" r="2" fill="#fff"/>
+    <rect x="38" y="30" width="8" height="26" rx="3" fill="#f3e6cf"/><path d="M26 33Q28 12 42 12Q56 12 58 33Z" fill="#e2452f"/><circle cx="36" cy="22" r="3" fill="#fff"/><circle cx="48" cy="20" r="2.5" fill="#fff"/><circle cx="42" cy="28" r="2" fill="#fff"/>
+    <path d="M30 14Q42 6 54 14Q46 11 42 12Q36 10 30 14Z" fill="#fff"/><rect x="26" y="48" width="5" height="8" rx="2" fill="#f3e6cf"/><path d="M22 49Q24 41 28.5 41Q33 41 35 49Z" fill="#d62839"/>
+    <path d="M2 57q28-6 56 0v3H2Z" fill="#fff"/></svg>`,
+  rougeGorge: `<svg viewBox="0 0 60 60"><rect x="26" y="40" width="8" height="18" fill="#6b4226"/><path d="M24 40h12" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+    <path d="M14 30L4 34L14 26Z" fill="#7a5a3a"/><ellipse cx="28" cy="27" rx="14" ry="12" fill="#8a6a4a"/><path d="M30 19Q44 22 40 36Q32 38 26 32Q30 26 30 19Z" fill="#e2452f"/>
+    <circle cx="38" cy="16" r="8" fill="#8a6a4a"/><path d="M38 20Q44 22 44 16Q40 12 38 20Z" fill="#e2452f"/><circle cx="40" cy="14" r="1.5" fill="#1d1d2b"/><path d="M45 15l6 1.5-6 1.5Z" fill="#3b2a20"/>
+    <path d="M24 38l-2 3M30 38l1 3" stroke="#3b2a20" stroke-width="1.5"/></svg>`,
+  ruisseau: `<svg viewBox="0 0 90 40"><ellipse cx="45" cy="24" rx="44" ry="13" fill="#bfe0f5"/><ellipse cx="45" cy="24" rx="36" ry="9" fill="#9fd0f0"/>
+    <path d="M20 22q8-3 16 0M50 26q10-3 20 0M34 30q6-2 12 0" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" class="fen"/>
+    <ellipse cx="6" cy="22" rx="6" ry="4" fill="#7d8ea3"/><ellipse cx="84" cy="27" rx="7" ry="4.5" fill="#6b7c91"/><ellipse cx="70" cy="13" rx="5" ry="3" fill="#7d8ea3"/>
+    <path d="M1 20q5-4 10 0M77 25q7-4 14 0" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>`,
+  nichoir: `<svg viewBox="0 0 60 70"><rect x="27" y="38" width="6" height="30" fill="#6b4226"/><rect x="16" y="20" width="28" height="22" fill="#c0392b"/><path d="M12 22L30 6L48 22Z" fill="#5b3a22"/>
+    <path d="M12 22L30 6L48 22" stroke="#fff" stroke-width="4" fill="none" stroke-linejoin="round" stroke-linecap="round"/><circle cx="30" cy="30" r="5" fill="#2a1a10"/><rect x="28" y="36" width="4" height="5" fill="#f4c95d"/>
+    <path d="M22 68q8-4 16 0" stroke="#fff" stroke-width="3" fill="none"/></svg>`,
+  feuCamp: `<svg viewBox="0 0 60 60"><circle class="halo-lampe" cx="30" cy="36" r="24" fill="#ffb02e" opacity=".25"/>
+    <path d="M10 54L50 44M10 44L50 54" stroke="#6b4226" stroke-width="6" stroke-linecap="round"/>
+    <ellipse class="flamme" cx="30" cy="34" rx="9" ry="16" fill="#f0662a"/><ellipse class="flamme" cx="30" cy="38" rx="6" ry="11" fill="#ffb02e" style="animation-delay:-.15s"/><ellipse class="flamme" cx="30" cy="42" rx="3" ry="6" fill="#fff2b0" style="animation-delay:-.25s"/>
+    <circle cx="6" cy="56" r="4" fill="#7d8ea3"/><circle cx="54" cy="56" r="4" fill="#6b7c91"/><circle cx="16" cy="58" r="3" fill="#6b7c91"/><circle cx="44" cy="58" r="3" fill="#7d8ea3"/></svg>`
+});
+D.biche = D.renne.replace(/<path d="M47 13[^>]*\/>/,'').replace(/<path d="M42 26q6 4 10-1"[^>]*\/>/,'').replace(/#9a6a45/g,'#b9825a').replace(/#c9a07a/g,'#ead2b2')
+  .replace('</svg>','<ellipse cx="46" cy="11" rx="2.4" ry="5" fill="#b9825a" transform="rotate(-25 46 11)"/><ellipse cx="53" cy="11" rx="2.4" ry="5" fill="#b9825a" transform="rotate(25 53 11)"/><circle cx="22" cy="34" r="1.6" fill="#fff" opacity=".85"/><circle cx="28" cy="32" r="1.4" fill="#fff" opacity=".85"/><circle cx="34" cy="34" r="1.6" fill="#fff" opacity=".85"/><circle cx="26" cy="37" r="1.2" fill="#fff" opacity=".85"/></svg>');
+D.oursBrun = D.ours.replace(/#f4f7fb/g,'#7a5235').replace(/#dfe8f3/g,'#a37a55').replace(/#e9eef6/g,'#6b472d').replace(/#e6edf6/g,'#b8906a').replace('fill="#2a6fdb"','fill="#d62839"');
+D.traineauBois = D.traineauCadeaux.replace('#c0392b','#8b5a2b');
+
 /* Décor gagné chaque jour : [nom affiché, dessin, type, largeur, hauteur] */
 const DECOR = {
-  1:['la maison aux volets rouges','maisonRouge','bat',1,1.2],   2:['le lampadaire','lampadaire','petit',.6,.7],
-  3:['le renne','renne','petit',.65,.65],                          4:['le petit sapin','sapinou','petit',.55,.65],
-  5:['la maison bleue','maisonBleue','bat',1,1.2],                 6:['le traîneau de cadeaux','traineauCadeaux','petit',.75,.65],
-  7:['le pingouin','pingouin','petit',.55,.55],                    8:['la boulangerie','boulangerie','bat',1,1.2],
-  9:['la pile de cadeaux','cadeaux','petit',.6,.6],                10:['le chalet','chalet','bat',1.1,1.2],
-  11:['la lanterne','lanterne','petit',.5,.5],                     12:["l'ours polaire",'ours','petit',.6,.6],
-  13:['la chapelle','chapelle','bat',.95,1.45],                    14:["le sucre d'orge",'sucreOrge','petit',.5,.6],
-  15:['la maison verte','maisonVerte','bat',1,1.2],                16:['le lapin blanc','lapin','petit',.5,.5],
-  17:['la boîte aux lettres du Père Noël','boiteLettres','petit',.55,.65], 18:['la maison jaune','maisonJaune','bat',1,1.2],
-  19:['les bougies','bougies','petit',.55,.55],                    20:['la couronne de Noël','couronne','petit',.55,.65],
-  21:['la maison du Père Noël','maisonPereNoel','bat',1.3,1.25],   22:["le bonhomme en pain d'épices",'painEpices','petit',.55,.55],
-  23:['le lutin','lutin','petit',.55,.65],                          24:["l'étoile du sapin",'etoile','etoile',0,0]
+  1:['le grand sapin enneigé','sapinNeige','bat',.85,1.3],        2:['le hérisson à bonnet','herisson','petit',.6,.6],
+  3:["l'écureuil",'ecureuil','petit',.6,.6],                       4:['le hibou','hibou','petit',.55,.65],
+  5:['la maison champignon','maisonChampignon','bat',1,1.2],       6:['les lucioles','lucioles','petit',.6,.6],
+  7:['le lapin blanc','lapin','petit',.5,.5],                      8:['la souche habitée','souche','bat',1,1.1],
+  9:['la biche','biche','petit',.65,.65],                          10:['le bouleau aux lanternes','bouleau','bat',.85,1.3],
+  11:['les champignons','champignons','petit',.55,.5],             12:['le rouge-gorge','rougeGorge','petit',.45,.5],
+  13:['la cabane dans les arbres','cabaneArbre','bat',.9,1.4],     14:['le ruisseau gelé','ruisseau','petit',.95,.42],
+  15:['le sapin décoré','sapinDecore','bat',.85,1.3],              16:["l'ours brun",'oursBrun','petit',.6,.6],
+  17:['le traîneau en bois','traineauBois','petit',.75,.65],       18:["l'arbre creux",'arbreCreux','bat',.95,1.3],
+  19:['la lanterne','lanterne','petit',.5,.5],                     20:['le nichoir','nichoir','petit',.5,.65],
+  21:['le grand chêne illuminé','grandChene','bat',1.25,1.35],     22:['le feu de camp','feuCamp','petit',.6,.55],
+  23:['la couronne de houx','couronne','petit',.55,.65],           24:["l'étoile du sapin",'etoile','etoile',0,0]
 };
-// emplacement des bâtiments (de gauche à droite) et des petits décors
-const ORDRE_BAT = [18,8,13,1,21,5,15,10];
+// emplacement des éléments du fond (de gauche à droite, C = la cabane) et des petits habitants
+const ORDRE_BAT = [18,8,13,1,'C',21,5,15,10];
 const ORDRE_PETIT = [7,2,'B',16,9,3,20,11,4,22,14,6,19,12,23,17];
 
 /* =========================================================
@@ -671,6 +780,7 @@ const decoEls = {};
 function construireVillage(){
   const v = $('#village'); v.innerHTML = '';
   for (let j=1;j<=23;j++){ const el = document.createElement('div'); el.className = 'deco'; el.innerHTML = D[DECOR[j][1]]; el.dataset.jour = j; v.appendChild(el); decoEls[j] = el; }
+  const cab = document.createElement('div'); cab.className = 'deco la'; cab.innerHTML = D.chalet; v.appendChild(cab); decoEls.C = cab;
   const b = document.createElement('div'); b.className = 'deco la'; b.id = 'bonhomme'; b.innerHTML = D.bonhomme; v.appendChild(b);
   b.addEventListener('click', toucherBonhomme);
 }
@@ -687,7 +797,7 @@ function miseEnPage(){
   const yb = H*0.885, yf = H*0.975;
   // bâtiments
   ORDRE_BAT.forEach((j,i) => {
-    const d = DECOR[j], w = unite*d[3], h = unite*d[4], x = W*(i+.5)/ORDRE_BAT.length;
+    const d = j==='C' ? [0,0,0,1.05,1.15] : DECOR[j], w = unite*d[3], h = unite*d[4], x = W*(i+.5)/ORDRE_BAT.length;
     place(decoEls[j], x-w/2, yb-h, w, h, 1);
   });
   // petits décors
@@ -698,7 +808,17 @@ function miseEnPage(){
     const d = DECOR[j], w = unite*d[3], h = unite*d[4];
     place(decoEls[j], x-w/2, yf-h-recul, w, h, i%2 ? 2 : 3);
   });
-  Neige.taille(); FX.taille();
+  Neige.taille(); FX.taille(); dessinerForet();
+}
+function dessinerForet(){
+  const al = i => { const v = Math.sin(i*99.13+7.7)*43758.5; return v - Math.floor(v); };
+  const pin = (x,b,h,c,n) => { let p=''; for (let k=0;k<3;k++){ const a=b-h+k*h*.25, bo=a+h*.45, hw=h*(.15+.09*k);
+    p += `<path d="M${x.toFixed(1)} ${a.toFixed(1)}L${(x+hw).toFixed(1)} ${bo.toFixed(1)}H${(x-hw).toFixed(1)}Z" fill="${c}"/>`;
+    p += `<path d="M${x.toFixed(1)} ${a.toFixed(1)}L${(x+hw*.4).toFixed(1)} ${(a+h*.17).toFixed(1)}Q${x.toFixed(1)} ${(a+h*.12).toFixed(1)} ${(x-hw*.4).toFixed(1)} ${(a+h*.17).toFixed(1)}Z" fill="#e8f0ff" opacity="${n}"/>`; } return p; };
+  let s = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">`;
+  const n1 = Math.ceil(W/20)+1; for (let i=0;i<n1;i++) s += pin(i*20 + al(i)*12, H*(.665 + al(i+50)*.02), H*(.06 + al(i+100)*.05), '#22397a', .45);
+  const n2 = Math.ceil(W/38)+1; for (let i=0;i<n2;i++) s += pin(i*38 + al(i+200)*22, H*(.80 + al(i+300)*.015), H*(.11 + al(i+400)*.08), '#14295c', .85);
+  $('#foret').innerHTML = s + '</svg>';
 }
 function place(el,x,y,w,h,z){ el.style.left=x+'px'; el.style.top=y+'px'; el.style.width=w+'px'; el.style.height=h+'px'; el.style.zIndex=z; }
 
@@ -715,6 +835,7 @@ function majEtats(){
   });
   for (let j=1;j<=23;j++) decoEls[j].classList.toggle('la', ouvertes.has(j));
   $('#etoile-sapin').classList.toggle('allumee', ouvertes.has(24));
+  Neige.majLucioles();
   // compteur
   const d = aujourdhui(), c = $('#compteur');
   if (estNoel()) c.textContent = 'Joyeux Noël ! 🎄';
@@ -728,7 +849,7 @@ function majEtats(){
   else if (enAttente.length === 1) a.textContent = 'Touche la boule n°' + enAttente[0] + ' qui brille ✨';
   else if (jc === 0) a.textContent = 'Rendez-vous le 1er décembre 🎁';
   else if (jc < 24) a.textContent = 'Reviens demain pour la boule n°' + (jc+1) + ' 🎁';
-  else a.textContent = 'Le village est complet ! 🎄';
+  else a.textContent = 'La forêt est au complet ! 🎄';
 }
 let toastT;
 function toast(txt, ms){ const t=$('#toast'); t.textContent=txt; t.classList.add('vu'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('vu'), ms||2800); }
@@ -835,13 +956,13 @@ async function recompense(j){
   const r = el.getBoundingClientRect();
   Son.pop(); setTimeout(()=>Son.carillon(84), 150);
   FX.etincelles(r.left+r.width/2, r.top+r.height/2, 40);
-  toast('Nouveau dans le village : ' + DECOR[j][0] + ' !', 3200);
+  toast('Nouveau dans la forêt : ' + DECOR[j][0] + ' !', 3200); if (j===6) Neige.majLucioles();
 }
 
 /* =========================================================
    SURPRISES : bonhomme, traîneau, chat, étoiles filantes
    ========================================================= */
-const PHRASES = ['Coucou ! ☃️','Brrr, il fait frais !','Tu as vu mon écharpe ?',"J'adore la neige !",'Chut… le Père Noël arrive !','Encore un câlin ?'];
+const PHRASES = ['Coucou ! ☃️','Chut… la forêt dort 🌙','Tu as vu le hibou ?',"J'adore la neige !",'Les lucioles sont de sortie ✨','Chut… le Père Noël arrive !','Encore un câlin ?'];
 function bulle(el, txt){
   const r = el.getBoundingClientRect(), b = document.createElement('div'); b.className='bulle'; b.textContent=txt;
   document.body.appendChild(b); b.style.left = Math.min(W - b.offsetWidth - 8, Math.max(8, r.left + r.width*.3)) + 'px'; b.style.top = (r.top - 44) + 'px';
@@ -861,7 +982,7 @@ function lancerTraineau(){
   setTimeout(lancerTraineau, rnd(35000, 60000));
 }
 function chatALaFenetre(){
-  const maisons = [1,5,8,10,15,18,21].filter(j => ouvertes.has(j));
+  const maisons = ['C',8,13,18].filter(j => j==='C' || ouvertes.has(j));
   if (maisons.length){ const el = decoEls[maisons[Math.floor(Math.random()*maisons.length)]]; el.classList.add('chat-la'); setTimeout(()=>el.classList.remove('chat-la'), 4500); }
   setTimeout(chatALaFenetre, rnd(14000, 26000));
 }
@@ -884,7 +1005,8 @@ function ciel(){
    NEIGE (canvas)
    ========================================================= */
 const Neige = {
-  c:null, x:null, f:[], dpr:1,
+  c:null, x:null, f:[], luc:[], dpr:1,
+  majLucioles(){ const n = ouvertes.has(6) ? 28 : 9; while (this.luc.length < n) this.luc.push({x:rnd(0,W||400), y:rnd((H||700)*.45,(H||700)*.95), p:rnd(0,6.28), o:rnd(0,6.28)}); this.luc.length = n; },
   init(){ this.c = $('#neige'); this.x = this.c.getContext('2d'); this.taille(); requestAnimationFrame(t=>this.boucle(t)); },
   taille(){
     if(!this.c) return; this.dpr = Math.min(2, window.devicePixelRatio||1);
@@ -900,6 +1022,13 @@ const Neige = {
       if (f.y > H+5){ Object.assign(f, this.flocon(false)); }
       if (f.x > W+5) f.x = -5; if (f.x < -5) f.x = W+5;
       x.globalAlpha = f.a; x.beginPath(); x.arc(f.x, f.y, f.r, 0, 6.283); x.fillStyle = '#fff'; x.fill();
+    }
+    for (const l of this.luc){
+      l.p += .012; l.x += Math.cos(l.p*.8+l.o)*.45; l.y += Math.sin(l.p*1.1+l.o)*.3;
+      if (l.x < -10) l.x = W+10; if (l.x > W+10) l.x = -10; if (l.y < H*.4) l.y = H*.4; if (l.y > H) l.y = H*.95;
+      const a = .5 + .5*Math.sin(l.p*4 + l.o);
+      x.globalAlpha = a*.28; x.beginPath(); x.arc(l.x, l.y, 7, 0, 6.283); x.fillStyle = '#d8ff7a'; x.fill();
+      x.globalAlpha = .3 + a*.7; x.beginPath(); x.arc(l.x, l.y, 1.9, 0, 6.283); x.fillStyle = '#f6ffb0'; x.fill();
     }
     x.globalAlpha = 1; requestAnimationFrame(t=>this.boucle(t));
   }
@@ -980,8 +1109,8 @@ function fermerFinale(){ finaleT.forEach(t => { clearTimeout(t); clearInterval(t
    DÉMARRAGE
    ========================================================= */
 function demarrer(){
-  $('#titre').textContent = CFG.titre || 'Le Village de Noël';
-  $('#intro-titre').textContent = CFG.titre || 'Le Village de Noël';
+  $('#titre').textContent = CFG.titre || 'La Forêt enchantée';
+  $('#intro-titre').textContent = CFG.titre || 'La Forêt enchantée';
   $('#intro-sous').textContent = CFG.sousTitre || '';
   document.title = CFG.titre || document.title;
   if (APERCU !== null){ const a = document.createElement('div'); a.id='apercu'; a.textContent = 'Aperçu : ' + (APERCU===0 ? 'avant le 1er déc.' : APERCU + ' déc.'); document.body.appendChild(a); }
