@@ -4,10 +4,18 @@
   "start_url": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#0a1433",
-  "theme_color": "#0a1433",
+  "background_color": "#5a0d17",
+  "theme_color": "#5a0d17",
   "icons": [
-    { "src": "icone-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "icone-512.png", "sizes": "512x512", "type": "image/png" }
+    {
+      "src": "https://d2ol7oe51mr4n9.cloudfront.net/user_3N3re6AonbVshQRKsTwaAQrJ8Zm/55719f57-7123-4a0b-a145-f370dd2debd8.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "https://d2ol7oe51mr4n9.cloudfront.net/user_3N3re6AonbVshQRKsTwaAQrJ8Zm/2eaed1e4-9516-4283-a668-9b2526c63dd3.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
   ]
 }
