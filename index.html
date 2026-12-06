@@ -82,6 +82,23 @@ button{font-family:inherit;cursor:pointer}
 @keyframes halo{0%,100%{opacity:.25;transform:scale(.9)}50%{opacity:.9;transform:scale(1.25)}}
 
 
+
+/* points bonus : lutin caché, traîneau, annonces */
+body.mode-photo #traineau{z-index:4}
+#lutin{position:absolute;z-index:3;width:30px;height:30px;margin:-15px 0 0 -15px;padding:0;border:none;background:none;font-size:22px;line-height:30px;cursor:pointer;
+  opacity:.92;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6));animation:lutinCoucou 7s ease-in-out infinite;-webkit-tap-highlight-color:transparent}
+#lutin::after{content:'';position:absolute;inset:-12px}
+@keyframes lutinCoucou{0%,82%,100%{transform:translateY(0) rotate(0)}86%{transform:translateY(-5px) rotate(-12deg)}90%{transform:translateY(0) rotate(10deg)}94%{transform:translateY(-3px) rotate(-6deg)}}
+#lutin.trouve{animation:lutinTrouve .9s cubic-bezier(.3,1.5,.5,1) forwards;pointer-events:none}
+@keyframes lutinTrouve{40%{transform:scale(2.6) rotate(-10deg);opacity:1}100%{transform:scale(.2) translateY(-60px);opacity:0}}
+#bonus-fete{position:fixed;left:50%;top:38%;z-index:47;transform:translate(-50%,-50%);text-align:center;pointer-events:none;animation:bonusFete 2.6s cubic-bezier(.2,.8,.2,1) forwards}
+#bonus-fete b{display:block;font-family:'Mountains of Christmas',cursive;font-size:64px;line-height:1;color:#ffe07a;text-shadow:0 0 18px rgba(255,200,60,.9),0 3px 0 #7a3b0a}
+#bonus-fete span{display:inline-block;margin-top:6px;padding:7px 14px;border-radius:999px;background:rgba(20,8,30,.82);color:#fff;font-weight:800;font-size:15px;box-shadow:0 0 0 2px #f4c95d}
+@keyframes bonusFete{0%{opacity:0;transform:translate(-50%,-30%) scale(.4)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}25%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-75%) scale(.95)}}
+.bonus-liste{display:flex;flex-direction:column;gap:4px;margin:6px 0}
+.bonus-liste div{display:flex;justify-content:space-between;gap:10px}
+.bonus-liste b{color:#b3202f;white-space:nowrap}
+.bonus-regles{font-size:13px;opacity:.85;margin-top:8px}
 /* selfies : photo du jour de chaque joueur */
 .av{display:inline-flex;align-items:center;justify-content:center;width:1.55em;height:1.55em;border-radius:50%;flex:none;vertical-align:-.42em;
   background:linear-gradient(135deg,#e23b4c,#a51b2b) center/cover no-repeat;color:#fff;font-weight:800;font-size:.85em;line-height:1;box-shadow:0 0 0 2px rgba(244,201,93,.85);overflow:hidden}
@@ -556,7 +573,7 @@ body.avec-fil{--chat-b:calc(128px + var(--bas))}
 /* ===== MODE PHOTO (décor réaliste, visible seulement une fois connecté) ===== */
 #photo{position:absolute;inset:0;overflow:hidden;z-index:3;display:none;background:#1a0d06}
 body.mode-photo #photo{display:block}
-body.mode-photo #ciel,body.mode-photo #aurore,body.mode-photo #lune,body.mode-photo #traineau,body.mode-photo #colline,
+body.mode-photo #ciel,body.mode-photo #aurore,body.mode-photo #lune,body.mode-photo #colline,
 body.mode-photo #foret,body.mode-photo #sapin-wrap,body.mode-photo #sol,body.mode-photo #village,body.mode-photo #neige{display:none!important}
 body.mode-photo #scene{background:#1a0d06}
 #photo .flou{position:absolute;inset:-40px;background-size:cover;background-position:center;filter:blur(22px) brightness(.5)}
@@ -814,6 +831,7 @@ body.mode-photo #bandeau{display:block}
     <div class="carte-tete"><span class="carte-jour">Classement 🏆</span></div>
     <div id="cl-liste"></div>
     <p class="cl-note" id="cl-note"></p>
+    <details class="cl-legende" id="cl-bonus"></details>
     <details class="cl-legende" id="cl-legende"></details>
     <button class="secondaire" id="cl-animal">📸 Refaire mon selfie</button>
     <button class="secondaire" id="cl-install">📲 Mettre l'appli sur l'écran d'accueil</button>
@@ -1436,12 +1454,13 @@ const API = {
   }
 };
 let ETAT = {moi:null, joueurs:[]}, etatCharge = false;
-const totalDe = p => Object.values(p.jours || {}).reduce((s,v) => s + (Number(v)||0), 0);
+const bonusDe = p => (p.bonus || []).reduce((s,b) => s + (Number(b[1])||0), 0);
+const totalDe = p => Object.values(p.jours || {}).reduce((s,v) => s + (Number(v)||0), 0) + bonusDe(p);
 const moi = () => ETAT.joueurs.find(p => p.id === ETAT.moi) || {jours:{}};
 function classement(){ return ETAT.joueurs.map(p => ({...p, total: totalDe(p), nb: Object.keys(p.jours||{}).length})).sort((a,b) => b.total - a.total || b.nb - a.nb); }
 async function rafraichir(silencieux){
   if (!Session.jeton) return;
-  try { ETAT = await API.appel('etat', {jeton:Session.jeton}); etatCharge = true; Selfies.charger(); }
+  try { ETAT = await API.appel('etat', {jeton:Session.jeton}); etatCharge = true; Selfies.charger(); Bonus.apresEtat(); }
   catch(e){ if (/jeton/i.test(e.message)) { deconnecter(); return; } if (!silencieux) toast('Pas de connexion pour le moment, réessaie dans un instant'); }
   majEtats(); animerNouveaux(); Photo.verifier();
 }
@@ -1618,7 +1637,7 @@ async function fermerJeu(){
   if (partie){ partie.annule = true; if (partie.stop) partie.stop(); }
   const etaitVrai = partie && partie.vrai; partie = null;
   $('#jeu').classList.add('cache'); $('#jeu-zone').innerHTML = ''; occupe = false; Son.musique(true); Photo.lecture(true);
-  majEtats(); animerNouveaux();
+  majEtats(); animerNouveaux(); setTimeout(() => { try { Bonus.apresEtat(); } catch(e){} }, 600);
 }
 async function quitterJeu(){
   if (!partie) return fermerJeu();
@@ -1634,9 +1653,10 @@ async function quitterJeu(){
    ========================================================= */
 function ouvrirClassement(){
   const cl = classement(), tf = cl.reduce((s,p) => s + p.total, 0);
-  $('#cl-liste').innerHTML = cl.length ? `<ol class="podium-jour grand">${cl.map((p,i) => `<li class="${p.id===ETAT.moi?'moi':''}" style="--i:${i}"><span class="rang">${['🥇','🥈','🥉'][i] || (i+1)}</span><span class="nom">${nomAvec(p)}<small>${p.nb} défi${p.nb>1?'s':''} joué${p.nb>1?'s':''}</small>${badgesHtml(p) ? `<span class="badges">${badgesHtml(p)}</span>` : ''}<i class="cl-barre"><b style="width:${cl[0].total ? Math.round(p.total/cl[0].total*100) : 0}%"></b></i></span><b class="cpt" data-v="${p.total}">${p.total}</b></li>`).join('')}</ol>` : '<p class="vide">Pas encore de scores.</p>';
+  $('#cl-liste').innerHTML = cl.length ? `<ol class="podium-jour grand">${cl.map((p,i) => `<li class="${p.id===ETAT.moi?'moi':''}" style="--i:${i}"><span class="rang">${['🥇','🥈','🥉'][i] || (i+1)}</span><span class="nom">${nomAvec(p)}<small>${p.nb} défi${p.nb>1?'s':''} joué${p.nb>1?'s':''}${bonusDe(p) ? ` · ⭐ ${bonusDe(p)} bonus` : ''}</small>${badgesHtml(p) ? `<span class="badges">${badgesHtml(p)}</span>` : ''}<i class="cl-barre"><b style="width:${cl[0].total ? Math.round(p.total/cl[0].total*100) : 0}%"></b></i></span><b class="cpt" data-v="${p.total}">${p.total}</b></li>`).join('')}</ol>` : '<p class="vide">Pas encore de scores.</p>';
   $('#cl-note').textContent = `Toute la famille : ${tf} points · la forêt compte ${ouvertes.size} habitant${ouvertes.size>1?'s':''} sur 23.`;
   $('#cl-deco').classList.toggle('cache', API.demo);
+  $('#cl-bonus').innerHTML = Bonus.html();
   $('#cl-legende').innerHTML = '<summary>🏅 Les trophées</summary>' + TROPHEES.map(([e, n, d]) => `<div><b>${e} ${n}</b> : ${d}</div>`).join('');
   $('#cl-install').classList.toggle('cache', estInstallee());
   $('#cl-pastille').classList.toggle('cache', !Pastille.ok() || Pastille.autorisee());
@@ -1685,7 +1705,7 @@ function ciel(){
   let h = ''; for (let i=0;i<n;i++){ const sz = rnd(1,2.8); h += `<div class="etoile-ciel" style="left:${rnd(0,100)}%;top:${rnd(0,58)}%;width:${sz}px;height:${sz}px;--d:${rnd(2,5).toFixed(1)}s;--r:-${rnd(0,5).toFixed(1)}s"></div>`; }
   c.innerHTML = h;
   $('#traineau').innerHTML = D.traineauCiel;
-  $('#traineau').addEventListener('click', e => { e.stopPropagation(); bulle($('#traineau'), 'Ho ho ho ! 🎅'); Son.grelots(10,.4); FX.etincelles(e.clientX, e.clientY, 30); });
+  $('#traineau').addEventListener('click', e => { e.stopPropagation(); bulle($('#traineau'), 'Ho ho ho ! 🎅'); Son.grelots(10,.4); FX.etincelles(e.clientX, e.clientY, 30); Bonus.reclamer('traineau', {}, '🛷 Tu as attrapé le traîneau du Père Noël !'); });
 }
 
 /* =========================================================
@@ -2045,6 +2065,7 @@ const Photo = {
     };
     const left = cadrer(W, d.vx, d.arbre, w), top = hb + cadrer(Hr, d.vy, [d.pts[0][1], d.pts[23][1]], h);
     Object.assign(cadre.style, {left: left+'px', top: top+'px', width: w+'px', height: h+'px'});
+    try { Lutin.placer({left, top, w, h, W, H, hb, d}); } catch(e){}
     requestAnimationFrame(() => cadre.classList.add('pret'));
   },
   etincelles(n){
@@ -2099,12 +2120,12 @@ function infoDuel(m){
 }
 function boutonDuel(m){
   const d = infoDuel(m); if (!d || m.de === ETAT.moi || (d.cible !== 'all' && +d.cible !== ETAT.moi) || !estDispo(d.jour)) return '';
-  return `<button class="btn-duel" data-j="${d.jour}" data-p="${d.pts}" data-de="${m.de}">⚔️ Relever le défi</button>`;
+  return `<button class="btn-duel" data-j="${d.jour}" data-p="${d.pts}" data-de="${m.de}" data-m="${m.id}">⚔️ Relever le défi</button>`;
 }
 function brancherDuels(zone){
   zone.querySelectorAll('.btn-duel').forEach(b => b.onclick = e => {
     e.stopPropagation(); Son.init();
-    duelEnCours = {jour: +b.dataset.j, pts: +b.dataset.p, de: +b.dataset.de};
+    duelEnCours = {jour: +b.dataset.j, pts: +b.dataset.p, de: +b.dataset.de, m: +b.dataset.m};
     if (Chat.ouvert) Chat.fermer();
     lancerPartie(duelEnCours.jour, false);
   });
@@ -2129,6 +2150,7 @@ async function resultatDuel(p, points){
   const d = p.duel, adv = Chat.joueur(d.de) || {prenom: '?'}, moiP = Math.round(points);
   const verdict = moiP > d.pts ? `je gagne ! 🏆` : moiP === d.pts ? 'égalité parfaite ! 🤝' : `${adv.prenom} garde la victoire ! 👏`;
   $('#fin-note').textContent = `⚔️ Duel contre ${adv.prenom} : ${moiP} contre ${d.pts}. ` + (moiP > d.pts ? 'Tu gagnes ! 🏆' : moiP === d.pts ? 'Égalité !' : adv.prenom + ' gagne.');
+  if (moiP > d.pts && d.m) Bonus.reclamer('duel', {message: d.m}, `⚔️ Duel gagné contre ${adv.prenom} !`);
   await Chat.envoyerTexte(`⚔️ J'ai relevé le duel de ${adv.prenom} au jeu « ${JEUX.infos[p.id].nom} » : ${moiP} contre ${d.pts}, ${verdict}`, null);
 }
 
@@ -2214,6 +2236,77 @@ function splash(){
   const fin = () => { if (!s.isConnected) return; s.classList.add('fin'); setTimeout(() => s.remove(), 500); };
   s.onclick = fin; setTimeout(() => s.remove(), 3800);
 }
+/* Points bonus : calculés par le serveur (séries, parfait, premier, rattrapage) ou gagnés ici (traîneau, lutin, appli équipée, duel) */
+const Bonus = {
+  NOMS: {levetot:'🌅 Lève-tôt (selfie avant 9 h)', serie3:'🔥 Série de 3 jours', serie7:'🔥 Série de 7 jours', tous24:'🏆 Les 24 défis joués',
+    premier:'🐓 Premier du jour', equipe:'📲 Appli installée + notifications', traineau:'🛷 Traîneau attrapé', lutin:'🧝 Lutin trouvé',
+    parfait:'💯 Score parfait', duel:'⚔️ Duel gagné', rattrapage:'⏪ Défi rattrapé'},
+  REGLES: [['🌅','Selfie avant 9 h','+5'],['🔥','3 jours de jeu d\'affilée / 7 jours','+10 / +20'],['🏆','Les 24 défis joués','+50'],['🐓','Premier à finir le défi du jour','+5'],
+    ['📲','Appli installée et notifications activées','+15'],['🛷','Toucher le traîneau du Père Noël (1 fois par jour)','+3'],['🧝','Trouver le lutin caché dans la photo (1 fois par jour)','+5'],
+    ['💯','Score parfait à un défi','+10'],['⚔️','Gagner un duel','+10'],['⏪','Rattraper un défi en retard','+2']],
+  liste(p){ return (p || moi()).bonus || []; },
+  a(type, cle){ return this.liste().some(b => b[0] === type && (cle === undefined || String(b[2]) === String(cle))); },
+  cle(b){ return b[0] + ':' + b[2]; },
+  libelle(b){ return (this.NOMS[b[0]] || '⭐ Bonus') + (['parfait','rattrapage','premier','duel'].includes(b[0]) && /^\d+$/.test(String(b[2])) ? ' · défi n°' + b[2] : ''); },
+  fete(n, txt){
+    const old = $('#bonus-fete'); if (old) old.remove();
+    const f = document.createElement('div'); f.id = 'bonus-fete'; f.innerHTML = `<b>+${n} ⭐</b><span>${esc(txt)}</span>`; document.body.appendChild(f);
+    try { Son.carillon(84); FX.confettis(innerWidth/2, innerHeight*.38, 80); } catch(e){}
+    setTimeout(() => f.remove(), 2700);
+  },
+  apresEtat(){
+    if (API.demo) return;
+    try { if (estInstallee() && 'Notification' in window && Notification.permission === 'granted' && !this.a('equipe')) this.reclamer('equipe', {}, '📲 Appli installée et notifications activées !'); } catch(e){}
+    try { Lutin.placer(); } catch(e){}
+    if (occupe) return;
+    const l = this.liste(), cleVu = 'defi-bonus-vu-' + ANNEE, vu = stock.get(cleVu, null), cles = l.map(b => this.cle(b));
+    if (vu === null){ const t = l.reduce((s,b) => s + b[1], 0); stock.set(cleVu, cles); if (t > 0) setTimeout(() => this.fete(t, 'Points bonus déjà gagnés : regarde le classement !'), 6000); }
+    else {
+      const nv = l.filter(b => !vu.includes(this.cle(b)) && !['traineau','lutin','duel','levetot'].includes(b[0]));
+      stock.set(cleVu, cles);
+      nv.forEach((b, i) => setTimeout(() => this.fete(b[1], this.libelle(b)), 1200 + i*2900));
+    }
+  },
+  async reclamer(type, extra, txt){
+    if (API.demo || !Session.jeton) return;
+    const jour = 'j' + cle(aujourdhui());
+    if ((type === 'traineau' || type === 'lutin') && this.a(type, jour)) return;
+    if (type === 'equipe' && this.a('equipe')) return;
+    if (type === 'duel' && this.a('duel', 'm' + extra.message)) return;
+    try {
+      const r = await API.appel('bonus', Object.assign({jeton:Session.jeton, type}, extra || {}));
+      const m = moi(); m.bonus = m.bonus || []; m.bonus.push([type, r.points || 0, type === 'duel' ? 'm' + extra.message : type === 'equipe' ? 'unique' : jour]);
+      const vu = stock.get('defi-bonus-vu-' + ANNEE, []); vu.push(this.cle(m.bonus[m.bonus.length-1])); stock.set('defi-bonus-vu-' + ANNEE, vu);
+      if (r.points > 0){ this.fete(r.points, txt); majEtats(); }
+    } catch(e){}
+  },
+  html(){
+    const l = this.liste(), t = l.reduce((s,b) => s + b[1], 0);
+    return `<summary>⭐ Mes points bonus${t ? ` : ${t}` : ''}</summary>` +
+      (l.length ? `<div class="bonus-liste">${l.map(b => `<div><span>${esc(this.libelle(b))}</span><b>+${b[1]}</b></div>`).join('')}</div>` : '<p>Pas encore de bonus… à toi de jouer !</p>') +
+      `<div class="bonus-regles"><b>Comment en gagner :</b>${this.REGLES.map(([e,n,p]) => `<div>${e} ${esc(n)} : <b>${p}</b></div>`).join('')}</div>`;
+  }
+};
+/* Le lutin caché : chaque jour à un endroit différent de la photo */
+const Lutin = {
+  dernier: null,
+  placer(g){
+    if (g) this.dernier = g; g = this.dernier;
+    const p = $('#photo .cadre'), old = $('#lutin');
+    if (!g || !p || !etatCharge || API.demo || !Session.jeton || this.a()) { if (old) old.remove(); return; }
+    const jc = cle(aujourdhui()); let s = jc * 9301 % 233280; const rnd = () => (s = (s * 9301 + 49297) % 233280) / 233280;
+    const vx0 = Math.max(0, -g.left / g.w) + .04, vx1 = Math.min(1, (g.W - g.left) / g.w) - .04;
+    const vy0 = Math.max(0, (g.hb + 20 - g.top) / g.h), vy1 = Math.min(1, (g.H - 190 - g.top) / g.h);
+    const xs = g.d.pts.map(q => q[0]), ys = g.d.pts.map(q => q[1]), arbre = [Math.min(...xs) - .06, Math.max(...xs) + .06, Math.min(...ys) - .08, Math.max(...ys) + .06];
+    let x = .5, y = .6;
+    for (let i = 0; i < 40; i++){ x = vx0 + rnd()*(vx1 - vx0); y = vy0 + rnd()*(vy1 - vy0); if (!(x > arbre[0] && x < arbre[1] && y > arbre[2] && y < arbre[3])) break; }
+    let b = old; if (!b){ b = document.createElement('button'); b.id = 'lutin'; b.setAttribute('aria-label', 'Un lutin caché !'); b.textContent = '🧝'; p.appendChild(b);
+      b.addEventListener('click', e => { e.stopPropagation(); if (b.classList.contains('trouve')) return; b.classList.add('trouve'); FX.etincelles(e.clientX, e.clientY, 40); try { Son.pop(); } catch(_){}
+        setTimeout(() => b.remove(), 950); Bonus.reclamer('lutin', {}, '🧝 Bravo, tu as trouvé le lutin caché !'); }); }
+    b.style.left = (x*100).toFixed(2) + '%'; b.style.top = (y*100).toFixed(2) + '%';
+  },
+  a(){ return Bonus.a('lutin', 'j' + cle(aujourdhui())); }
+};
 /* Selfie du jour : obligatoire à la première ouverture de chaque journée, il remplace l'animal */
 function av(p){
   const s = p && Selfies.src(p.id), ini = esc(String((p && p.prenom) || '?').charAt(0).toUpperCase());
@@ -2264,6 +2357,7 @@ const Selfies = {
       try {
         const r = await API.appel('selfie', {jeton:Session.jeton, data:donnees});
         const j = r.jour || this.jour(); ETAT.selfies = ETAT.selfies || {}; ETAT.selfies[ETAT.moi] = j;
+        if (r.bonus > 0) setTimeout(() => { Bonus.fete(r.bonus, '🌅 Lève-tôt : selfie avant 9 h !'); rafraichir(true); }, 3800);
         this.lire()[ETAT.moi] = {jour:j, src:donnees}; stock.set(this.CLE, this.cache); this.appliquer();
         const rc = $('#sf-rond').getBoundingClientRect(); FX.confettis(rc.left + rc.width/2, rc.top + rc.height/2, 70); try { Son.carillon(79); } catch(e){}
         setTimeout(fermer, 500); toast(obligatoire ? `${salut} la famille ! 👋 Bon jeu !` : 'Nouveau selfie enregistré 📸', 3500);
