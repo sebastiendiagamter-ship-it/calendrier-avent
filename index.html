@@ -84,6 +84,17 @@ button{font-family:inherit;cursor:pointer}
 
 
 
+
+/* question du jour « pour te connaître » */
+#portrait{position:fixed;inset:0;z-index:44;display:flex;align-items:center;justify-content:center;padding:14px}
+#portrait .voile{position:absolute;inset:0;background:rgba(3,6,20,.78);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
+.pt-carte{position:relative;max-width:420px;width:100%;text-align:center;animation:monte .5s cubic-bezier(.3,1.4,.5,1) both}
+.pt-carte h3{margin:2px 0 2px;font-family:'Mountains of Christmas',cursive;font-size:30px;color:#b3202f}
+.pt-sous{margin:0 0 12px;font-size:13.5px;color:#6a5a7a}
+.pt-q{font-weight:800;font-size:19px;color:#2b2140;margin:6px 0 12px}
+#pt-rep{width:100%;box-sizing:border-box;border:2px solid #f0d79a;border-radius:14px;padding:12px 14px;font-size:16px;font-family:inherit;background:#fffdf7;color:#2b2140;outline:none;-webkit-user-select:text;user-select:text}
+#pt-rep:focus{border-color:#e0752d}
+.pt-carte .retour,.pt-carte .secondaire{width:100%;margin-top:8px}
 /* question bonus du jour */
 #btn-question{animation:qPulse 1.8s ease-in-out infinite;background:linear-gradient(135deg,#f4c95d,#e0752d)!important}
 @keyframes qPulse{50%{box-shadow:0 0 0 5px rgba(244,201,93,.3),0 0 18px rgba(244,201,93,.8)}}
@@ -855,6 +866,7 @@ body.mode-photo #bandeau{display:none}
     <p class="cl-note" id="cl-note"></p>
     <details class="cl-legende" id="cl-bonus"></details>
     <details class="cl-legende" id="cl-legende"></details>
+    <button class="secondaire" id="cl-portrait">📝 La question du jour pour te connaître</button>
     <button class="secondaire" id="cl-animal">📸 Refaire mon selfie</button>
     <button class="secondaire" id="cl-install">📲 Mettre l'appli sur l'écran d'accueil</button>
     <button class="secondaire" id="cl-pastille">🔔 Activer les notifications et la pastille</button>
@@ -2262,11 +2274,11 @@ function splash(){
 const Bonus = {
   NOMS: {levetot:'🌅 Lève-tôt (selfie avant 9 h)', serie3:'🔥 Série de 3 jours', serie7:'🔥 Série de 7 jours', tous24:'🏆 Les 24 défis joués',
     premier:'🐓 Premier du jour', equipe:'📲 Appli installée + notifications', traineau:'🛷 Traîneau attrapé', lutin:'🧝 Lutin trouvé',
-    parfait:'💯 Score parfait', duel:'⚔️ Duel gagné', rattrapage:'⏪ Défi rattrapé', message:'💬 Message envoyé', amour:'💖 Gentil message d\'amour', question:'❓ Question bonus', prono:'🔮 Pronostic réussi'},
+    parfait:'💯 Score parfait', duel:'⚔️ Duel gagné', rattrapage:'⏪ Défi rattrapé', message:'💬 Message envoyé', amour:'💖 Gentil message d\'amour', question:'❓ Question bonus', prono:'🔮 Pronostic réussi', portrait:'📝 Question du jour répondue'},
   REGLES: [['🌅','Selfie avant 9 h','+5'],['🔥','3 jours de jeu d\'affilée / 7 jours','+10 / +20'],['🏆','Les 24 défis joués','+50'],['🐓','Premier à finir le défi du jour','+5'],
     ['📲','Appli installée et notifications activées','+15'],['🛷','Toucher le traîneau du Père Noël (1 fois par jour)','+3'],['🧝','Trouver le lutin caché dans la photo (1 fois par jour)','+5'],
     ['💬','Envoyer un message (5 par jour maximum)','+2'],['💖','Un gentil message d\'amour (une fois par jour)','+10'],
-    ['❓','Bonne réponse à la question bonus du jour (bouton ❓ en haut)','+5'],['🔮','Pronostic réussi (les jours de pronostic)','+5'],
+    ['📝','Répondre à la question du jour « pour te connaître »','+3'],['❓','Bonne réponse à la question bonus du jour (bouton ❓ en haut)','+5'],['🔮','Pronostic réussi (les jours de pronostic)','+5'],
     ['💯','Score parfait à un défi','+10'],['⚔️','Gagner un duel','+10'],['⏪','Rattraper un défi en retard','+2']],
   liste(p){ return (p || moi()).bonus || []; },
   a(type, cle){ return this.liste().some(b => b[0] === type && (cle === undefined || String(b[2]) === String(cle))); },
@@ -2287,7 +2299,7 @@ const Bonus = {
     const l = this.liste(), cleVu = 'defi-bonus-vu-' + ANNEE, vu = stock.get(cleVu, null), cles = l.map(b => this.cle(b));
     if (vu === null){ const t = l.reduce((s,b) => s + b[1], 0); stock.set(cleVu, cles); if (t > 0) setTimeout(() => this.fete(t, 'Points bonus déjà gagnés : regarde le classement !'), 6000); }
     else {
-      const nv = l.filter(b => !vu.includes(this.cle(b)) && !['traineau','lutin','duel','levetot','message','amour','question'].includes(b[0]));
+      const nv = l.filter(b => !vu.includes(this.cle(b)) && !['traineau','lutin','duel','levetot','message','amour','question','portrait'].includes(b[0]));
       stock.set(cleVu, cles);
       nv.forEach((b, i) => setTimeout(() => this.fete(b[1], this.libelle(b)), 1200 + i*2900));
     }
@@ -2317,6 +2329,39 @@ const Bonus = {
     return `<summary>⭐ Mes points bonus${t ? ` : ${t}` : ''}</summary>` +
       (l.length ? `<div class="bonus-liste">${l.map(b => `<div><span>${esc(this.libelle(b))}</span><b>+${b[1]}</b></div>`).join('')}</div>` : '<p>Pas encore de bonus… à toi de jouer !</p>') +
       `<div class="bonus-regles"><b>Comment en gagner :</b>${this.REGLES.map(([e,n,p]) => `<div>${e} ${esc(n)} : <b>${p}</b></div>`).join('')}</div>`;
+  }
+};
+/* Question du jour « pour te connaître » : proposée chaque jour, les réponses servent aux questions bonus « Qui a répondu… ? » */
+const Portrait = {
+  async proposer(force){
+    if ($('#portrait') || API.demo || !Session.jeton) return;
+    const jourCle = cle(aujourdhui());
+    if (!force && (ETAT.portraitFait || stock.get('defi-portrait-plustard', 0) === jourCle)) return;
+    let q; try { q = await API.appel('portrait', {jeton:Session.jeton}); } catch(e){ if (force) toast(e.message); return; }
+    if (!force && q.reponse) return;
+    const g = document.createElement('div'); g.id = 'portrait';
+    g.innerHTML = `<div class="voile"></div><div class="carte pt-carte"><h3>📝 La question du jour</h3>
+      <p class="pt-sous">Pour mieux te connaître… et préparer les prochains défis 😉</p>
+      <p class="pt-q">${esc(q.question)}</p>
+      <input id="pt-rep" maxlength="80" placeholder="Ta réponse…" value="${esc(q.reponse || '')}" enterkeyhint="send">
+      <button class="retour" id="pt-ok">${q.reponse ? '✏️ Modifier ma réponse' : '✅ Envoyer (+3 ⭐)'}</button>
+      <button class="secondaire" id="pt-tard">Plus tard</button></div>`;
+    document.body.appendChild(g);
+    const fermer = () => g.remove();
+    $('#pt-tard').onclick = () => { stock.set('defi-portrait-plustard', jourCle); fermer(); };
+    g.querySelector('.voile').onclick = $('#pt-tard').onclick;
+    const envoyer = async () => {
+      const v = $('#pt-rep').value.trim(); if (!v){ $('#pt-rep').focus(); return; }
+      const b = $('#pt-ok'); b.disabled = true; b.textContent = 'Envoi…';
+      try {
+        const r = await API.appel('repondrePortrait', {jeton:Session.jeton, reponse:v}); ETAT.portraitFait = true; fermer();
+        if (r.bonus > 0){ const m = moi(); m.bonus = m.bonus || []; const it = ['portrait', r.bonus, 'j' + jourCle]; m.bonus.push(it);
+          const vu = stock.get('defi-bonus-vu-' + ANNEE, []); vu.push(Bonus.cle(it)); stock.set('defi-bonus-vu-' + ANNEE, vu); Bonus.fete(r.bonus, '📝 Merci pour ta réponse !'); majEtats(); }
+        else toast('Réponse enregistrée 👍');
+      } catch(e){ toast(e.message, 4000); b.disabled = false; b.textContent = '✅ Envoyer'; }
+    };
+    $('#pt-ok').onclick = envoyer; $('#pt-rep').onkeydown = e => { if (e.key === 'Enter') envoyer(); };
+    setTimeout(() => { try { $('#pt-rep').focus(); } catch(e){} }, 400);
   }
 };
 /* Question bonus du jour : devine qui (selfie zoomé), pronostic ou culture de Noël, selon le jour */
@@ -2393,7 +2438,7 @@ const Selfies = {
     try { const r = await API.appel('selfies', {jeton:Session.jeton, ids:besoin}); Object.assign(c, r.selfies || {}); stock.set(this.CLE, c); } catch(e){}
     this.appliquer();
   },
-  exiger(){ if (!API.demo && Session.jeton && !this.aJour()) this.ouvrir(true); },
+  exiger(){ if (API.demo || !Session.jeton) return; if (!this.aJour()) this.ouvrir(true); else setTimeout(() => Portrait.proposer(false), 800); },
   ouvrir(obligatoire){
     if ($('#selfie')) return;
     const g = document.createElement('div'); g.id = 'selfie';
@@ -2424,7 +2469,7 @@ const Selfies = {
         if (r.bonus > 0) setTimeout(() => { Bonus.fete(r.bonus, '🌅 Lève-tôt : selfie avant 9 h !'); rafraichir(true); }, 3800);
         this.lire()[ETAT.moi] = {jour:j, src:donnees}; stock.set(this.CLE, this.cache); this.appliquer();
         const rc = $('#sf-rond').getBoundingClientRect(); FX.confettis(rc.left + rc.width/2, rc.top + rc.height/2, 70); try { Son.carillon(79); } catch(e){}
-        setTimeout(fermer, 500); toast(obligatoire ? `${salut} la famille ! 👋 Bon jeu !` : 'Nouveau selfie enregistré 📸', 3500);
+        setTimeout(fermer, 500); if (obligatoire) setTimeout(() => Portrait.proposer(false), 2200); toast(obligatoire ? `${salut} la famille ! 👋 Bon jeu !` : 'Nouveau selfie enregistré 📸', 3500);
       } catch(err){ toast(err.message || 'Envoi impossible, réessaie', 4000); b.disabled = false; b.textContent = "✅ C'est parfait !"; }
     };
   },
@@ -2488,6 +2533,10 @@ const Webmaster = {
         <div class="l2">${j.derniere ? 'Dernière visite : ' + this.date(j.derniere) + ' · ' : ''}aujourd'hui : ${j.aujourdhui} · total : ${j.total} visite${j.total > 1 ? 's' : ''} · ${j.defis} défi${j.defis > 1 ? 's' : ''} joué${j.defis > 1 ? 's' : ''}</div>
         <div class="tags">${j.appareil ? tag((/^(PC|Mac)/.test(j.appareil) ? '💻 ' : '📱 ') + j.appareil) : ''}${j.installee ? tag(j.installee === 'oui' ? '✅ appli installée' : '🌐 pas installée', j.installee === 'oui' ? 'ok' : 'ko') : ''}${j.notifs ? tag((j.notifs === 'activées' ? '🔔 ' : '🔕 ') + 'notifications ' + j.notifs, j.notifs === 'activées' ? 'ok' : 'ko') : ''}</div></div>`; }).join('');
     h += `<h3>Journal des connexions</h3>` + (r.journal.length ? `<div class="wm-log">` + r.journal.map(v => `<span class="h">${this.date(v.t)}</span><span class="p">${esc(v.prenom)}</span><span class="d">${esc(v.type)}${v.appareil ? ' · ' + esc(v.appareil) : ''}</span>`).join('') + `</div>` : `<p class="wm-vide">Aucune connexion enregistrée pour l'instant.</p>`);
+    if (r.portrait && r.portrait.length){
+      const parQ = {}; r.portrait.forEach(x => (parQ[x.question] = parQ[x.question] || []).push(x));
+      h += `<h3>Réponses aux questions du jour</h3>` + Object.keys(parQ).map(q => `<div class="wm-j"><div class="l2" style="opacity:1;font-weight:800;margin-bottom:5px">📝 ${esc(q)}</div>${parQ[q].map(x => `<div class="l2" style="opacity:.9">• <b>${esc(x.prenom)}</b> : ${esc(x.reponse)}</div>`).join('')}</div>`).join('');
+    }
     c.innerHTML = h;
   }
 };
@@ -2495,7 +2544,7 @@ $('#titre').addEventListener('click', () => Webmaster.toucher());
 if (/[?&#]webmaster/.test(location.href)) setTimeout(function wm(){ if (!etatCharge) return setTimeout(wm, 800); if (Webmaster.autorise()) Webmaster.ouvrir(); }, 1200);
 /* Projecteur : à la première ouverture de la journée, on met en lumière la boule du jour */
 const Projecteur = {
-  bloque(){ return occupe || !etatCharge || ['#intro','#pere-noel','#projecteur','#selfie','#finale:not(.cache)','#jeu:not(.cache)','#panneau:not(.cache)','#classement:not(.cache)','#modale:not(.cache)','#animaux:not(.cache)'].some(q => document.querySelector(q)); },
+  bloque(){ return occupe || !etatCharge || ['#intro','#pere-noel','#projecteur','#selfie','#portrait','#finale:not(.cache)','#jeu:not(.cache)','#panneau:not(.cache)','#classement:not(.cache)','#modale:not(.cache)','#animaux:not(.cache)'].some(q => document.querySelector(q)); },
   essayer(force, n){
     n = n || 0;
     if (this.bloque()){ if (n < 20) setTimeout(() => this.essayer(force, n+1), 1500); return; }
@@ -2638,6 +2687,7 @@ function demarrer(){
   const em = $('.chat-emojis'); em.innerHTML = em.textContent.trim().split(/\s+/).map(e => `<button>${e}</button>`).join('');
   em.querySelectorAll('button').forEach(b => b.onclick = () => { ta.value += b.textContent; ta.focus(); });
   $('#cl-animal').onclick = () => { $('#classement').classList.add('cache'); Selfies.ouvrir(false); };
+  $('#cl-portrait').onclick = () => { $('#classement').classList.add('cache'); Portrait.proposer(true); };
   $('#cl-install').onclick = () => { $('#classement').classList.add('cache'); guideInstall(true); };
   $('#cl-pastille').onclick = () => { $('#classement').classList.add('cache'); Pastille.activer(); };
   setInterval(() => { if (!document.hidden && !Chat.ouvert && Session.jeton) Chat.charger(); }, 15000);
@@ -2681,7 +2731,7 @@ function demarrer(){
     let k = 0; for (let j=1;j<=23;j++) if (ouvertes.has(j)){ const el = decoEls[j]; el.classList.remove('la'); setTimeout(()=>{ el.classList.add('la','apparait'); setTimeout(()=>el.classList.remove('apparait'),1100); }, 600 + (k++)*120); }
     setTimeout(() => pereNoel(/[?&#]perenoel/.test(location.href)), 2500);
     setTimeout(() => Projecteur.essayer(/[?&#]projecteur/.test(location.href)), 2900);
-    setTimeout(function aide(){ if (document.querySelector('#projecteur, #selfie, #question, #jeu:not(.cache)')) return setTimeout(aide, 1500); if (document.querySelector('#pere-noel') || document.querySelector('#finale:not(.cache)')) return; const mobile = estIOS() || /Android/i.test(navigator.userAgent) || innerWidth <= 900; if (estInstallee() || !mobile) Pastille.proposer(); else guideInstall(false); }, 7000);
+    setTimeout(function aide(){ if (document.querySelector('#projecteur, #selfie, #portrait, #question, #jeu:not(.cache)')) return setTimeout(aide, 1500); if (document.querySelector('#pere-noel') || document.querySelector('#finale:not(.cache)')) return; const mobile = estIOS() || /Android/i.test(navigator.userAgent) || innerWidth <= 900; if (estInstallee() || !mobile) Pastille.proposer(); else guideInstall(false); }, 7000);
     if (estNoel() && !stock.get('defi-finale-' + ANNEE, false)) setTimeout(lancerFinale, 1800);
     else setTimeout(function verifSelfie(){ if (!etatCharge) return setTimeout(verifSelfie, 800); Selfies.exiger(); }, 1500);
   };
