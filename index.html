@@ -3075,8 +3075,15 @@ function demarrer(){
     b.disabled = false;
   };
   if (Session.jeton){ rafraichir(true); Chat.charger(); montrerFil(); }
-  $('#entrer').onclick = () => {
-    Son.init(); Son.lancerMusique(0); Son.carillon(72); fxEntree(); Visites.noter('ouverture'); Secouer.activer();
+  // Entrée dans l'appli : au clic la toute première fois, puis automatiquement (la musique démarre au premier toucher)
+  const entrer = auto => {
+    if ($('#intro').classList.contains('part')) return;
+    if (auto){
+      const premierToucher = () => { removeEventListener('pointerdown', premierToucher, true); Son.init(); Son.lancerMusique(0); Secouer.activer(); };
+      addEventListener('pointerdown', premierToucher, true);
+      if (stock.get('defi-secouer', '') === 'oui') Secouer.activer();
+    } else { Son.init(); Son.lancerMusique(0); Son.carillon(72); Secouer.activer(); }
+    fxEntree(); Visites.noter('ouverture');
     $('#intro').classList.add('part'); setTimeout(()=>$('#intro').remove(), 1000);
     FX.etincelles(W/2, H/2, 40);
     setTimeout(lancerTraineau, 4000); setTimeout(chatALaFenetre, 9000);
@@ -3087,6 +3094,11 @@ function demarrer(){
     if (estNoel() && !stock.get('defi-finale-' + ANNEE, false)) setTimeout(lancerFinale, 1800);
     else { setTimeout(() => Nouveaux.montrer(), 1100); setTimeout(function verifSelfie(){ if (!etatCharge || Chat.luAvant === null && Nouveaux.essais < 8 || $('#nouveaux') || Chat.ouvert) return setTimeout(verifSelfie, 800); Selfies.exiger(); }, 1500); }
   };
+  $('#entrer').onclick = () => entrer(false);
+  if (Session.jeton && !/[?&#]accueil/.test(location.href)){
+    $('#entrer').style.visibility = 'hidden';
+    let n = 0; (function auto(){ if (!etatCharge && ++n < 25) return setTimeout(auto, 200); entrer(true); })();
+  }
 }
 let confirmeDeco = false;
 window.Defi = {Son, FX, D, CHANSONS};
