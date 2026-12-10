@@ -1566,7 +1566,8 @@ const API = {
   }
 };
 let ETAT = {moi:null, joueurs:[]}, etatCharge = false;
-const bonusDe = p => (p.bonus || []).reduce((s,b) => s + (Number(b[1])||0), 0);
+const IGNORES = ['cadeau']; // bonus ajoutés à la main puis annulés
+const bonusDe = p => (p.bonus || []).filter(b => !IGNORES.includes(b[0])).reduce((s,b) => s + (Number(b[1])||0), 0);
 const totalDe = p => Object.values(p.jours || {}).reduce((s,v) => s + (Number(v)||0), 0) + bonusDe(p);
 const moi = () => ETAT.joueurs.find(p => p.id === ETAT.moi) || {jours:{}};
 function classement(){ return ETAT.joueurs.map(p => ({...p, total: totalDe(p), nb: Object.keys(p.jours||{}).length})).sort((a,b) => b.total - a.total || b.nb - a.nb); }
@@ -2363,7 +2364,7 @@ const Bonus = {
     ['📝','Répondre à la question du jour « pour te connaître »','+3'],['❓','Bonne réponse à la question bonus du jour (bouton ❓ en haut)','+5'],['🔮','Pronostic réussi (les jours de pronostic)','+5'],
     ['🎡','Tourner la roue de Noël (1 fois par jour)','+1 à +10'],['😂','Selfie le plus drôle du jour (votes du soir)','+5'],['🎤','Quiz en direct du dimanche 20 h : par bonne réponse / au vainqueur','+2 / +5'],['❄️','Secouer le téléphone… et trouver le flocon magique','+2'],
     ['💯','Score parfait à un défi','+10'],['⚔️','Gagner un duel','+10'],['⏪','Rattraper un défi en retard','+2']],
-  liste(p){ return (p || moi()).bonus || []; },
+  liste(p){ return ((p || moi()).bonus || []).filter(b => !IGNORES.includes(b[0])); },
   a(type, cle){ return this.liste().some(b => b[0] === type && (cle === undefined || String(b[2]) === String(cle))); },
   cle(b){ return b[0] + ':' + b[2]; },
   libelle(b){ return (this.NOMS[b[0]] || '⭐ Bonus') + (['parfait','rattrapage','premier','duel'].includes(b[0]) && /^\d+$/.test(String(b[2])) ? ' · défi n°' + b[2] : ''); },
