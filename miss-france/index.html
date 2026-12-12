@@ -174,7 +174,7 @@ textarea{min-height:90px;resize:vertical}
 @media(max-width:500px){.tools{grid-template-columns:1fr}.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}}
 </style>
 <section id="miss">
-  <div class="head"><div><h2>Les 31 Miss</h2><p class="mute">Touche une Miss pour ouvrir sa fiche : infos, notes en étoiles et commentaire.</p></div></div>
+  <div class="head"><div><h2>Les 31 Miss</h2><p style="margin:8px 0 0"><label class="btn gold" for="planche" style="display:inline-flex;align-items:center">📷 Ajouter la planche des photos</label><input type="file" id="planche" accept="image/*" hidden> <span class="mute" id="planche-msg" style="font-size:14px"></span></p><p class="mute">Touche une Miss pour ouvrir sa fiche : infos, notes en étoiles et commentaire.</p></div></div>
   <div class="tools">
     <input type="search" id="q" placeholder="Chercher une Miss ou une région">
     <select id="sort"><option value="a">Ordre alphabétique</option><option value="n">Mes meilleures moyennes</option><option value="p">Mes pronos d'abord</option></select>
@@ -326,6 +326,7 @@ footer{border-top:1px solid var(--line);padding:22px 0 40px;font-size:14px;color
   <div class="fiche">
     <div>
       <div class="ph" id="f-ph"></div>
+      <div class="phbtns"><label class="btn" for="f-file" id="f-add">📷 Ajouter sa photo</label><input type="file" id="f-file" accept="image/*" hidden><button class="btn" id="f-rm">Retirer</button></div>
     </div>
     <div class="side">
       <h3 id="f-reg"></h3>
@@ -367,7 +368,8 @@ const KEY="msf27-soiree";
 let S=fresh();
 try{const l=localStorage.getItem(KEY);if(l)S=norm(JSON.parse(l))}catch(e){}
 const PH=new Set();const POOL=ALL.slice();
-const phSrc=id=>PH.has(id)?"photos/"+id+".jpg":"";
+const LP={};ALL.forEach(id=>{try{const v=localStorage.getItem("msf27-ph-"+id);if(v&&/^data:image\/jpeg;base64,/.test(v))LP[id]=v}catch(e){}});
+const phSrc=id=>LP[id]||"";
 
 /* ===== Enregistrement + synchro ===== */
 let uid=null,db=null,ref=null,ready=false,writing=false,pending=false,tmr=null,waitRender=false;
@@ -490,13 +492,24 @@ $("mk-recap").onclick=()=>{$("mk-recap").textContent="Création…";makeRecap().
 /* ===== Fiche ===== */
 let cur=null;
 function rFiche(){const id=cur,m=M[id],n=S.notes[id]||{},inf=INFO[id]||["","",""];
-  $("f-ph").innerHTML=phHTML(id);
+  $("f-ph").innerHTML=phHTML(id);$("f-rm").style.display=LP[id]?"":"none";$("f-add").textContent=LP[id]?"📷 Changer la photo":"📷 Ajouter sa photo";
   $("f-reg").textContent="Miss "+m[1];$("f-name").textContent=m[2];
   $("f-facts").innerHTML=`<span>${m[3]} ans</span><span>${m[4]?"1,"+String(m[4]).slice(1)+" m":"Taille non communiquée"}</span>`+(avg(id)?`<span>Moyenne ★ ${avg(id).toFixed(1)}/5</span>`:"");
   $("f-info").innerHTML=[["📍 Origine",inf[0]],["🎓 Études / métier",inf[1]],["💛 Engagement, passions",inf[2]]].filter(x=>x[1]).map(x=>`<div><span>${x[0]}</span>${esc(x[1])}</div>`).join("");
   $("f-rates").innerHTML=CATS.map(c=>`<div class="rate"><span>${c[1]}</span><div class="stars" role="group" aria-label="${c[1]}">${[1,2,3,4,5].map(k=>`<button data-star="${c[0]}" data-n="${k}" class="${k<=(n[c[0]]||0)?"on":""}" aria-label="${k} étoile${k>1?"s":""}">★</button>`).join("")}</div></div>`).join("");
   if(document.activeElement!==$("f-com"))$("f-com").value=n.c||"";
 }
+/* Photos ajoutées sur cet appareil uniquement */
+function loadImg(f){return new Promise((ok,ko)=>{const u=URL.createObjectURL(f),i=new Image();i.onload=()=>{ok(i)};i.onerror=ko;i.src=u})}
+function toPhoto(img,sx,sy,sw,sh){const W=300,H=400,cv=document.createElement("canvas");cv.width=W;cv.height=H;const x=cv.getContext("2d");const tw=sh*3/4;let cx=sx,cw=sw,cy=sy,ch=sh;if(tw<sw){cx=sx+(sw-tw)/2;cw=tw}else{ch=sw*4/3}x.drawImage(img,cx,cy,cw,ch,0,0,W,H);return cv.toDataURL("image/jpeg",.75)}
+function setPhoto(id,d){LP[id]=d;try{localStorage.setItem("msf27-ph-"+id,d)}catch(e){$("planche-msg").textContent="Plus de place sur cet appareil pour les photos."}}
+const GRID={xs:[[0,391],[399,793],[801,1196],[1203,1597],[1604,1999]],ys:[[0,495],[503,1004],[1009,1502],[1508,1998],[2003,2498],[2504,2999]],o:[["languedoc","normandie","bretagne","mayotte","nc"],["poitou","picardie","npdc","guyane","martinique"],["franche","idf","midipy","aquitaine","bourgogne"],["auvergne","roussillon","cotedazur","champagne","centre"],["limousin","reunion","pdl","corse","alsace"],["tahiti","rhone","provence","lorraine","guadeloupe"]]};
+$("planche").addEventListener("change",async e=>{const f=e.target.files&&e.target.files[0];e.target.value="";if(!f)return;$("planche-msg").textContent="Découpage en cours…";
+  try{const img=await loadImg(f),r=img.width/img.height;if(r<0.6||r>0.73||img.width<800){$("planche-msg").textContent="Ce n'est pas la planche des 30 portraits. Pour une seule Miss, ajoute sa photo depuis sa fiche.";return}
+    const kx=img.width/2000,ky=img.height/3000;GRID.o.forEach((row,ri)=>row.forEach((id,ci)=>{const[x0,x1]=GRID.xs[ci],[y0,y1]=GRID.ys[ri];setPhoto(id,toPhoto(img,x0*kx,y0*ky,(x1-x0)*kx,(y1-y0)*ky))}));
+    $("planche-msg").textContent="✓ 30 photos ajoutées ! Il manque Miss Saint-Martin : ajoute-la depuis sa fiche.";rMiss();rPronos();rRes()}catch(er){$("planche-msg").textContent="Image illisible, essaie une autre."}});
+$("f-file").addEventListener("change",async e=>{const f=e.target.files&&e.target.files[0];e.target.value="";if(!f||!cur)return;const id=cur;try{const img=await loadImg(f);setPhoto(id,toPhoto(img,0,0,img.width,img.height));if(cur===id)rFiche();rCard(id);rPronos();rRes()}catch(er){}});
+$("f-rm").onclick=()=>{const id=cur;delete LP[id];try{localStorage.removeItem("msf27-ph-"+id)}catch(e){}rFiche();rCard(id);rPronos();rRes()};
 function openF(id){cur=id;rFiche();$("ov").classList.add("on");$("ov").scrollTop=0;document.body.style.overflow="hidden"}
 function closeF(){$("ov").classList.remove("on");document.body.style.overflow="";const id=cur;cur=null;if(id)rCard(id)}
 function step(d){const l=order.length?order:ALL;let i=l.indexOf(cur);if(i<0)i=0;const id=cur;cur=l[(i+d+l.length)%l.length];rCard(id);rFiche();$("ov").scrollTop=0}
