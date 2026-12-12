@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ma soirée Miss France</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Soirée Miss">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#fbe9ee">
+<link rel="apple-touch-icon" href="icone-180.png">
+<link rel="icon" type="image/png" href="icone-192.png">
+<link rel="manifest" href="manifest.json">
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Outfit:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fbe9ee;--ink:#4a2333;--mute:#8a5b6b;--gold:#9c6d17}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse 80% 60% at 50% 20%,#fff,var(--bg) 70%);color:var(--ink);font:17px/1.5 "Outfit",system-ui,sans-serif;display:grid;place-items:center;padding:24px max(16px,env(safe-area-inset-left)) 32px;text-align:center}
+main{max-width:460px;width:100%}
+img.ico{width:132px;height:132px;border-radius:30px;box-shadow:0 10px 30px rgba(156,109,23,.25)}
+h1{font-family:"Great Vibes",cursive;font-weight:400;font-size:58px;line-height:1.05;color:var(--gold);margin:18px 0 6px}
+p{margin:0 0 18px;color:var(--mute)}
+a.go{display:inline-block;background:linear-gradient(135deg,#f3dc9c,#d6a948);color:#3b2600;font-weight:600;text-decoration:none;border-radius:999px;padding:14px 30px;font-size:18px;box-shadow:0 6px 18px rgba(156,109,23,.25)}
+.how{background:#fff;border:1px solid #efc6d1;border-radius:18px;padding:16px 18px;text-align:left;margin-top:26px;font-size:15px}
+.how b{color:var(--ink)}
+.how h2{font-size:16px;margin:0 0 8px}
+.how ol{margin:0;padding-left:20px}
+.how li{margin:4px 0}
+</style>
+</head>
+<body>
+<main>
+  <img class="ico" src="icone-512.png" alt="">
+  <h1>Ma soirée Miss France</h1>
+  <p id="msg">Pronos, notes, jeux et classement entre copines.</p>
+  <a class="go" id="go" href="https://claude.ai/artifact/J9h9nP6N2kuNVpY7SbtTvi">Ouvrir l'appli</a>
+  <div class="how" id="how">
+    <h2>Mets l'appli sur ton écran avec son icône</h2>
+    <ol id="steps"></ol>
+  </div>
+</main>
+<script>
+{
+  const APP="https://claude.ai/artifact/J9h9nP6N2kuNVpY7SbtTvi";
+  const standalone=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true;
+  const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),mac=/Macintosh/.test(ua)&&!ios,safari=/Safari/.test(ua)&&!/Chrome|CriOS|Edg|FxiOS/.test(ua);
+  const steps=ios?["Touche le bouton <b>Partager</b> (le carré avec la flèche).","Choisis <b>« Sur l'écran d'accueil »</b>.","Touche <b>Ajouter</b> : l'icône à couronne apparaît sur ton téléphone."]
+    :mac&&safari?["Dans la barre du haut, clique sur <b>Fichier</b>.","Choisis <b>« Ajouter au Dock… »</b>, puis <b>Ajouter</b>.","L'icône à couronne apparaît dans ton Dock."]
+    :["Ouvre le menu <b>⋮</b> du navigateur.","Choisis <b>« Installer l'application »</b> ou <b>« Ajouter à l'écran d'accueil »</b>.","L'icône à couronne apparaît sur ton écran."];
+  document.getElementById("steps").innerHTML=steps.map(s=>"<li>"+s+"</li>").join("");
+  if(standalone){document.getElementById("how").style.display="none";document.getElementById("msg").textContent="Ouverture de ton appli…";setTimeout(()=>{location.href=APP},400)}
+}
+</script>
+</body>
+</html>
