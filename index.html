@@ -674,6 +674,7 @@ body.avec-fil{--chat-b:calc(128px + var(--bas))}
 #fil-texte{flex:1;min-width:0;font:inherit;font-size:16px;font-weight:600;border:none;border-radius:999px;padding:9px 14px;background:#fff;color:#1b2a55;outline:none;-webkit-user-select:text;user-select:text}
 #fil-envoyer{flex:none;width:40px;height:40px;border:none;border-radius:50%;background:linear-gradient(135deg,#e23b4c,#a51b2b);color:#fff;font-size:17px}
 #fil-envoyer:disabled{opacity:.5}
+.en-cours{opacity:.6}.en-cours::after{content:' ⏳';font-size:11px}
 /* ===== MODE PHOTO (décor réaliste, visible seulement une fois connecté) ===== */
 #photo{position:absolute;inset:0;overflow:hidden;z-index:3;display:none;background:#1a0d06}
 body.mode-photo #photo{display:block}
@@ -1918,7 +1919,7 @@ const Chat = {
   nonLus(){ const lu = this.lus(), n = {}; this.msgs.forEach(m => { if (m.de === ETAT.moi) return; const k = this.cle(m); if (m.id > (lu[k] || 0)) n[k] = (n[k] || 0) + 1; }); return n; },
   async charger(){
     if (!Session.jeton) return;
-    try { const r = await API.appel('messages', {jeton:Session.jeton}); this.msgs = r.messages || []; } catch(e){ return; }
+    try { const r = await API.appel('messages', {jeton:Session.jeton}); this.msgs = (r.messages || []).concat(this.attente); } catch(e){ return; }
     if (this.luAvant === null) this.luAvant = JSON.parse(JSON.stringify(this.lus()));
     this.afficherFil(); this.badge(); if (this.ouvert) this.afficher();
   },
@@ -1949,7 +1950,7 @@ const Chat = {
       const reac = Object.entries(m.reac || {}).filter(([e,ids]) => ids.length).map(([e,ids]) => `<span class="${ids.includes(ETAT.moi)?'moi':''}" title="${ids.map(i => esc((this.joueur(i)||{}).prenom || '')).join(', ')}">${e}${ids.length > 1 ? ids.length : ''}</span>`).join('');
       if (m.de === -1){ h += `<div class="chat-sys" data-id="${m.id}">${esc(m.texte)}<small>${heure}</small>${reac ? `<div class="chat-reac">${reac}</div>` : ''}</div>`; return; }
       const auteur = this.joueur(m.de) || {prenom:'?'}, moi = m.de === ETAT.moi;
-      h += `<div class="chat-msg ${moi?'moi':''}" data-id="${m.id}">${moi ? '' : `<div class="chat-av">${av(auteur)}</div>`}<div class="chat-bulle">${moi ? '' : `<b>${esc(auteur.prenom)}</b>`}<p>${esc(m.texte.replace(RE_DUEL, '')).replace(/\n/g,'<br>')}</p>${boutonDuel(m)}<small>${heure}</small>${reac ? `<div class="chat-reac">${reac}</div>` : ''}</div></div>`;
+      h += `<div class="chat-msg ${moi?'moi':''}${m.enCours ? ' en-cours' : ''}" data-id="${m.id}">${moi ? '' : `<div class="chat-av">${av(auteur)}</div>`}<div class="chat-bulle">${moi ? '' : `<b>${esc(auteur.prenom)}</b>`}<p>${esc(m.texte.replace(RE_DUEL, '')).replace(/\n/g,'<br>')}</p>${boutonDuel(m)}<small>${heure}</small>${reac ? `<div class="chat-reac">${reac}</div>` : ''}</div></div>`;
     });
     if (!l.length) h = `<div class="chat-vide">${dest ? 'Écris le premier message à ' + esc(dest.prenom) + ' ✉️' : 'Aucun message pour l\'instant. Lance la discussion ! 🎄'}</div>`;
     zone.innerHTML = h; brancherDuels(zone);
@@ -1960,7 +1961,8 @@ const Chat = {
   },
   choixReaction(b){
     document.querySelectorAll('.reac-choix').forEach(x => x.remove());
-    const id = parseInt((b.closest('[data-id]') || b).dataset.id, 10), c = document.createElement('div'); c.className = 'reac-choix';
+    const brut = Number((b.closest('[data-id]') || b).dataset.id); if (!Number.isInteger(brut)) return;
+    const id = brut, c = document.createElement('div'); c.className = 'reac-choix';
     c.innerHTML = REACTIONS.map(e => `<button>${e}</button>`).join(''); b.appendChild(c);
     c.querySelectorAll('button').forEach(x => x.onclick = e => { e.stopPropagation(); c.remove(); this.reagir(id, x.textContent); });
     setTimeout(() => document.addEventListener('click', function f(){ c.remove(); document.removeEventListener('click', f); }), 10);
@@ -1971,13 +1973,10 @@ const Chat = {
     this.afficher();
     try { const r = await API.appel('reagir', {jeton:Session.jeton, id, emoji}); m.reac = r.reac; this.afficher(); } catch(e){ toast(e.message); }
   },
-  async envoyer(){
-    const t = $('#chat-texte'), texte = t.value.trim(); if (!texte || this.envoi) return;
-    $('#chat-envoyer').disabled = true;
+  envoyer(){
+    const t = $('#chat-texte'), texte = t.value.trim(); if (!texte) return;
     const a = this.conv === 'tous' ? null : parseInt(this.conv.slice(1),10);
-    this.envoi = false;
-    if (await this.envoyerTexte(texte, a)){ t.value = ''; t.style.height = ''; this.afficher(true); }
-    $('#chat-envoyer').disabled = false;
+    t.value = ''; t.style.height = ''; this.envoyerTexte(texte, a); t.focus();
   },
   dernierVuFil: 0,
   afficherFil(){
@@ -1991,7 +1990,7 @@ const Chat = {
       const reac = Object.entries(m.reac || {}).filter(([e,ids]) => ids.length).map(([e,ids]) => e + (ids.length > 1 ? ids.length : '')).join(' ');
       if (m.de === -1) return `<div class="fil-sys${nv}">${esc(m.texte)}<small>${h}</small></div>`;
       const a = this.joueur(m.de) || {prenom:'?'};
-      return `<div class="fil-msg${m.de === ETAT.moi ? ' moi' : ''}${nv}">${av(a)} <b>${esc(a.prenom)}</b>${esc(m.texte.replace(RE_DUEL, ''))}<small>${h}</small>${reac ? `<span class="fil-reac">${reac}</span>` : ''}${boutonDuel(m)}</div>`;
+      return `<div class="fil-msg${m.de === ETAT.moi ? ' moi' : ''}${m.enCours ? ' en-cours' : ''}${nv}">${av(a)} <b>${esc(a.prenom)}</b>${esc(m.texte.replace(RE_DUEL, ''))}<small>${h}</small>${reac ? `<span class="fil-reac">${reac}</span>` : ''}${boutonDuel(m)}</div>`;
     }).join('');
     brancherDuels(z);
     if (bas || !this.dernierVuFil || neufs.length) z.scrollTop = z.scrollHeight;
@@ -1999,12 +1998,26 @@ const Chat = {
     this.dernierVuFil = l[l.length-1].id;
     const lu = this.lus(); lu.tous = Math.max(lu.tous || 0, this.dernierVuFil); stock.set(this.cleLu, lu); this.badge();
   },
-  async envoyerTexte(texte, a){
-    texte = (texte || '').trim(); if (!texte || this.envoi) return false;
-    this.envoi = true;
-    try { const r = await API.appel('envoyer', {jeton:Session.jeton, a, texte}); Son.carillon(84); await this.charger(); try { Bonus.messages(r.bonus); } catch(e){} return true; }
-    catch(e){ toast('Message non envoyé : ' + e.message); return false; }
-    finally { this.envoi = false; }
+  // Envoi instantané : le message s'affiche tout de suite, l'envoi au serveur se fait en arrière-plan (dans l'ordre)
+  attente: [], file: Promise.resolve(),
+  envoyerTexte(texte, a){
+    texte = (texte || '').trim(); if (!texte) return false;
+    a = a === undefined ? null : a;
+    const maxId = this.msgs.reduce((x, m) => Math.max(x, Math.floor(m.id)), 0);
+    const m = {id: maxId + 0.5 + this.attente.length * 0.01, t: Date.now(), de: ETAT.moi, a, texte, reac: {}, enCours: true};
+    this.attente.push(m); this.msgs.push(m);
+    try { Son.carillon(84); } catch(e){}
+    this.afficherFil(); if (this.ouvert) this.afficher(true);
+    this.file = this.file.then(async () => {
+      try { const r = await API.appel('envoyer', {jeton:Session.jeton, a, texte}); this.attente = this.attente.filter(x => x !== m); await this.charger(); try { Bonus.messages(r.bonus); } catch(e){} }
+      catch(e){
+        this.attente = this.attente.filter(x => x !== m); this.msgs = this.msgs.filter(x => x !== m);
+        this.afficherFil(); if (this.ouvert) this.afficher();
+        const champ = this.ouvert ? $('#chat-texte') : $('#fil-texte'); if (champ && !champ.value) champ.value = texte;
+        toast('Message non envoyé : ' + e.message, 4000);
+      }
+    });
+    return true;
   },
   dernierPublic(){ const l = this.msgs.filter(m => m.a === null && m.de >= 0 && m.de !== ETAT.moi); return l.length ? l[Math.max(0, l.length - 1 - Math.floor(Math.random()*Math.min(5, l.length)))] : null; }
 };
@@ -3047,7 +3060,7 @@ function demarrer(){
   $('#fil-agrandir').onclick = () => { Son.init(); Chat.ouvrir('tous'); };
   $('#fil-liste').onclick = e => { if (window.getSelection && String(getSelection())) return; Son.init(); Chat.ouvrir('tous'); };
   const ft = $('#fil-texte'), fe = $('#fil-envoyer');
-  const envoyerFil = async () => { if (!ft.value.trim()) return; fe.disabled = true; if (await Chat.envoyerTexte(ft.value, null)) ft.value = ''; fe.disabled = false; };
+  const envoyerFil = () => { if (!ft.value.trim()) return; if (Chat.envoyerTexte(ft.value, null)) ft.value = ''; };
   fe.onclick = envoyerFil; ft.onkeydown = e => { if (e.key === 'Enter'){ e.preventDefault(); envoyerFil(); } }; $('#cl-fermer').onclick = () => $('#classement').classList.add('cache');
   $('#cl-deco').onclick = () => { if (confirmeDeco){ deconnecter(); } else { confirmeDeco = true; $('#cl-deco').textContent = 'Touche encore pour te déconnecter'; } };
   $('#p-fermer').onclick = fermerPanneau; $('#panneau .voile').onclick = fermerPanneau; $('#classement .voile').onclick = () => $('#classement').classList.add('cache');
